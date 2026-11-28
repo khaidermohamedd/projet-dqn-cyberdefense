@@ -94,7 +94,9 @@ conclure sur les hyperparamètres.
 - Aucun hyperparamètre n'est modifié après le tag `protocol-v1`.
 - Tous les chiffres du rapport sont produits par des scripts lisant les CSV bruts de `results/raw/`.
 - Les campagnes sont lancées depuis le commit du tag `protocol-v1`, avec les mêmes versions de Python, PyTorch et
-  NumPy sur les deux machines ; chaque `<run>_config.json` enregistre le commit et ces versions. Un même run
+  NumPy sur les deux machines : les deux campagnes tournent dans l'image Docker `dqn-cyber` construite au tag
+  (Python 3.11, versions figées dans `requirements.txt` et le `Dockerfile`) ; chaque `<run>_config.json`
+  enregistre le commit et ces versions. Un même run
   est reproductible sur une même machine ; entre deux processeurs différents, les résultats peuvent différer
   au niveau des arrondis, ce qui ne change pas le plan apparié (toutes les configurations d'une campagne
   tournent sur la même machine).
