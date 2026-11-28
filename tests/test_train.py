@@ -53,3 +53,31 @@ def test_fichiers_de_sortie(tmp_path):
 def test_alpha_incoherent_refuse(tmp_path):
     with pytest.raises(ValueError):
         train(DQNConfig(alpha=0.9, **QUICK), tmp_path)
+
+
+# ---------------------------------------------------------------- campagnes
+from run_campaign import build_jobs, ALL_FLAGS   # noqa: E402
+from agent.config import FLAGS                   # noqa: E402
+
+
+@pytest.mark.parametrize("campaign", ["main", "variation", "smoke"])
+def test_configs_ne_different_que_par_les_options(campaign):
+    """t9 : mêmes hyperparamètres et même budget de pas pour les 8 configurations."""
+    jobs = build_jobs(campaign, DQNConfig.load("configs/base.json"))
+    hp = {tuple(sorted(c.hyperparams().items())) for _, c in jobs}
+    assert len(hp) == 1
+    assert {tuple(getattr(c, f) for f in FLAGS) for _, c in jobs} == {tuple(d.values()) for d in ALL_FLAGS}
+
+
+def test_taille_des_campagnes():
+    base = DQNConfig.load("configs/base.json")
+    assert len(build_jobs("main", base)) == 8 * 10
+    assert len(build_jobs("variation", base)) == 8 * 10 * 2
+    assert {c.fpr for _, c in build_jobs("variation", base)} == {0.05, 0.30}
+    assert {c.seed for _, c in build_jobs("main", base)} == set(range(10))
+
+
+def test_pilote_dqn_de_base_seulement_et_graines_pilotes():
+    jobs = build_jobs("pilot", DQNConfig.load("configs/base.json"))
+    assert all(c.name == "base" for _, c in jobs)
+    assert {c.seed for _, c in jobs} == {900, 901, 902}
