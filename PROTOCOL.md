@@ -31,7 +31,7 @@ patcher 0,2, base compromise 20 (fin réelle) ; α = 0,95 ; horizon 100. Calibra
   (`agent/seeding.py`). Mêmes graines pour toutes les configurations (plan apparié).
 
 ## 4. Hyperparamètres communs (identiques pour les 8 configurations)
-Voir `configs/base.json` (valeurs à confirmer par le pilote) : MLP 2×128 ReLU, Adam η = 5·10⁻⁴, lot 64,
+Voir `configs/base.json` (fixé par le pilote, section 5) : MLP 2×128 ReLU, Adam η = 2,5·10⁻⁴, lot 64,
 perte de Huber, norme du gradient ≤ 10, mémoire 50 000, 1 000 pas de remplissage, une mise à jour par pas,
 réseau cible recopié tous les 1 000 pas, ε de 1 à 0,05 en 50 000 pas, budget 150 000 pas.
 PER : ω = 0,6, β de 0,4 à 1 (linéaire sur le budget), poids normalisés par le maximum du lot.
@@ -41,6 +41,20 @@ Dueling : même torse, têtes linéaires V et A, Q = V + A − moyenne(A) (+129 
 DQN de base uniquement, FPR 0,15, graines 900–902 (jamais réutilisées), réglages de `configs/pilot.json`.
 Critère : S final moyen ; en cas d'écart < 0,02, l'aire sous la courbe de S départage. Le réglage retenu
 remplace `configs/base.json` avant le tag.
+
+**Résultat du pilote** (`python -m analysis.summary results/raw/pilot --by-dir`, 3 graines par réglage) :
+
+| Réglage | S final moyen | Aire sous la courbe de S |
+|---|---|---|
+| η = 2,5·10⁻⁴, cible / 1000 pas | **0,588** | **0,562** |
+| η = 5·10⁻⁴, cible / 1000 pas | 0,568 | 0,530 |
+| η = 5·10⁻⁴, cible / 500 pas | 0,540 | 0,533 |
+| η = 10⁻³, cible / 1000 pas | 0,529 | 0,513 |
+
+Écart entre les deux premiers : 0,0195 < 0,02, donc l'aire sous la courbe départage : **η = 2,5·10⁻⁴,
+cible tous les 1000 pas** est retenu (le même réglage gagne avec les deux critères). Avec 3 graines, ces écarts
+restent dans le bruit (écart-type ≈ 0,03) : le pilote sert seulement à fixer un jeu commun raisonnable, pas à
+conclure sur les hyperparamètres.
 
 ## 6. Évaluation et métriques
 - Tous les 5 000 pas (et au pas 0) : politique gloutonne (ε = 0) évaluée **exactement** :
