@@ -98,3 +98,26 @@ def test_reseau_cible_copie_puis_fige():
     agent.update()
     assert all(torch.equal(b, p) for b, p in zip(before, agent.target.parameters()))
     assert any(not torch.equal(b, p) for b, p in zip(before, agent.online.parameters()))
+
+
+# ---------------------------------------------------------------- Dueling (Wang et al. 2016)
+def test_dueling_decomposition():
+    """Q = V + A - moyenne(A) : la moyenne de Q sur les actions vaut V."""
+    from agent.networks import DuelingQNetwork
+    torch.manual_seed(0)
+    net = DuelingQNetwork(10, 16, (32, 32))
+    x = torch.rand(5, 10)
+    q = net(x)
+    h = net.torso(x)
+    v, adv = net.value(h), net.advantage(h)
+    torch.testing.assert_close(q.mean(dim=1, keepdim=True), v)
+    torch.testing.assert_close(q - q.mean(dim=1, keepdim=True), adv - adv.mean(dim=1, keepdim=True))
+
+
+def test_dueling_meme_capacite():
+    """Le dueling ne doit pas tester un réseau plus gros : +129 paramètres seulement (tête V)."""
+    from agent.networks import build_q_network
+    count = lambda n: sum(p.numel() for p in n.parameters())
+    base = build_q_network(10, 16, (128, 128), dueling=False)
+    duel = build_q_network(10, 16, (128, 128), dueling=True)
+    assert count(duel) - count(base) == 128 + 1
