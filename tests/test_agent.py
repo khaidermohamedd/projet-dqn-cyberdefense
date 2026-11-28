@@ -234,3 +234,31 @@ def test_agent_per_branche_et_met_a_jour_les_priorites():
     assert np.allclose(agent.replay.tree.get(np.arange(64)), 1.0)       # toutes à la priorité max
     agent.update(beta=0.5)
     assert not np.allclose(agent.replay.tree.get(np.arange(64)), 1.0)   # priorités = |delta|^omega
+
+
+# ---------------------------------------------------------------- convergence vers Q* (lien avec le cours)
+def test_dqn_converge_vers_q_etoile_du_cours():
+    """Sur le PDM du TD2 (Ex. 2, alpha = 1/2), DQN doit retrouver Q* = r + alpha P V*.
+
+    V* = (11/2, 8) (itération sur les valeurs du cours) donc
+    Q*(1, a1) = 4.375, Q*(1, a2) = 5.5, Q*(2, a1) = 4.75, Q*(2, a2) = 8.
+    Observation = état en codage one-hot ; comportement uniforme (epsilon = 1).
+    """
+    P = [np.array([[0.5, 0.5], [1.0, 0.0]]), np.array([[0.4, 0.6], [0.0, 1.0]])]   # P[a][i, j]
+    R = np.array([[1.0, 2.0], [2.0, 4.0]])                                          # r_ia
+    q_star = np.array([[4.375, 5.5], [4.75, 8.0]])
+    cfg = DQNConfig(hidden=(32,), eta=1e-2, alpha=0.5, batch_size=64, buffer_size=5_000,
+                    target_update=100, double=True)
+    agent = DQNAgent(2, 2, cfg, seed=0, replay_seed=1)
+    rng, eye, i = np.random.default_rng(0), np.eye(2, dtype=np.float32), 0
+    for t in range(4_000):
+        a = int(rng.integers(2))
+        j = int(rng.choice(2, p=P[a][i]))
+        agent.replay.add(eye[i], a, R[i, a], eye[j], False)
+        i = j
+        if t >= 200:
+            agent.update()
+        if t % cfg.target_update == 0:
+            agent.sync_target()
+    np.testing.assert_allclose(agent.q_values(eye), q_star, atol=0.25)
+    assert agent.policy_table(eye).tolist() == [1, 1]          # stratégie optimale (a2, a2)
