@@ -29,7 +29,7 @@ class DQNConfig:
 
     # ---- réseau et optimisation
     hidden: tuple = (128, 128)          # couches cachées du MLP
-    eta: float = 5e-4                   # taux d'apprentissage (Adam)
+    eta: float = 2.5e-4                 # taux d'apprentissage (Adam), choisi par le pilote
     batch_size: int = 64
     grad_clip: float = 10.0             # norme max du gradient
     alpha: float = 0.95                 # actualisation (doit être égal à celui du PDM)

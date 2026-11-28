@@ -1,7 +1,7 @@
 {
-  "_comment": "Hyperparamètres COMMUNS aux 8 configurations (règle de l'énoncé). Propositions initiales : choisies par le pilote du Jour 6 sur DQN de base, puis figées au tag protocol-v1.",
+  "_comment": "Hyperparamètres COMMUNS aux 8 configurations (règle de l'énoncé). Choisies par le pilote (DQN de base, graines 900-902) : eta = 2.5e-4, cible tous les 1000 pas. Figées au tag protocol-v1.",
   "hidden": [128, 128],
-  "eta": 0.0005,
+  "eta": 0.00025,
   "batch_size": 64,
   "grad_clip": 10.0,
   "alpha": 0.95,
