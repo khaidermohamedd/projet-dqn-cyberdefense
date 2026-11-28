@@ -1,0 +1,13 @@
+Campagne pilot : 12 entraînements, 0 déjà faits, 12 à lancer sur 10 processus.
+[1/12] pilot/eta2.5e-4_tu1000/base_fpr0.15_s901  S = 0.568  (711 s, total 721 s)
+[2/12] pilot/eta2.5e-4_tu1000/base_fpr0.15_s902  S = 0.567  (712 s, total 723 s)
+[3/12] pilot/eta5e-4_tu1000/base_fpr0.15_s902  S = 0.571  (715 s, total 725 s)
+[4/12] pilot/eta2.5e-4_tu1000/base_fpr0.15_s900  S = 0.539  (714 s, total 726 s)
+[5/12] pilot/eta5e-4_tu1000/base_fpr0.15_s901  S = 0.556  (723 s, total 734 s)
+[6/12] pilot/eta5e-4_tu1000/base_fpr0.15_s900  S = 0.587  (726 s, total 739 s)
+[7/12] pilot/eta1e-3_tu1000/base_fpr0.15_s902  S = 0.530  (731 s, total 741 s)
+[8/12] pilot/eta5e-4_tu500/base_fpr0.15_s900  S = 0.502  (733 s, total 744 s)
+[9/12] pilot/eta1e-3_tu1000/base_fpr0.15_s901  S = 0.614  (734 s, total 746 s)
+[10/12] pilot/eta1e-3_tu1000/base_fpr0.15_s900  S = 0.607  (737 s, total 748 s)
+[11/12] pilot/eta5e-4_tu500/base_fpr0.15_s901  S = 0.562  (310 s, total 1032 s)
+[12/12] pilot/eta5e-4_tu500/base_fpr0.15_s902  S = 0.625  (310 s, total 1033 s)
