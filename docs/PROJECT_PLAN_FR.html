@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan de projet · Améliorations de DQN pour la cyberdéfense</title>
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface-2:#f8f9fc; --ink:#151a26; --muted:#5d6678; --line:#e3e7ef;
+  --brand:#4f46e5; --brand-2:#7c3aed; --brand-soft:#eef0ff;
+  --a:#2563eb; --a-soft:#e8f0ff; --b:#059669; --b-soft:#e3f6ee; --ab:#7c3aed; --ab-soft:#f2ebfe;
+  --wait:#c2410c; --wait-soft:#fff1e6; --crit:#dc2626; --crit-soft:#feecec; --ok:#16a34a;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.06);
+  --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e1117; --surface:#161b24; --surface-2:#1b212c; --ink:#e7eaf0; --muted:#9aa3b5; --line:#2a3140;
+    --brand:#8b85ff; --brand-2:#b18cff; --brand-soft:#23234a;
+    --a:#6ea2ff; --a-soft:#18294a; --b:#34d399; --b-soft:#123527; --ab:#c4a1ff; --ab-soft:#2c1f45;
+    --wait:#fb923c; --wait-soft:#3a2412; --crit:#f87171; --crit-soft:#3d1a1a; --ok:#4ade80;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--brand);text-decoration:none} a:hover{text-decoration:underline}
+code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.86em;background:var(--surface-2);border:1px solid var(--line);padding:1px 6px;border-radius:6px}
+sub,sup{font-size:.72em}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1360px;margin:0 auto;padding:24px}
+aside{position:sticky;top:24px;align-self:start;height:calc(100vh - 48px);overflow:auto;padding-right:4px}
+.side-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.side-title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 10px}
+.toc{list-style:none;margin:0;padding:0}
+.toc a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;color:var(--ink);font-size:14px;text-decoration:none;transition:background .15s,color .15s}
+.toc a:hover{background:var(--surface-2)}
+.toc a.active{background:var(--brand-soft);color:var(--brand);font-weight:600}
+.toc .n{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.toc a.active .n{background:var(--brand);color:#fff;border-color:var(--brand)}
+.legend{display:grid;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.legend div{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.progress-wrap{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand-2));transition:width .3s}
+.progress-txt{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:36px 36px 30px;color:#fff;
+  background:radial-gradient(1200px 400px at 85% -10%,rgba(255,255,255,.18),transparent 60%),linear-gradient(135deg,#312e81 0%,#4f46e5 45%,#7c3aed 100%);box-shadow:var(--shadow)}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;background:rgba(255,255,255,.15);padding:5px 12px;border-radius:99px}
+.hero h1{font-size:34px;line-height:1.15;margin:14px 0 8px;letter-spacing:-.02em}
+.hero p{margin:0;max-width:760px;opacity:.92;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:24px}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 14px;backdrop-filter:blur(4px)}
+.stat b{display:block;font-size:22px;line-height:1.1}
+.stat span{font-size:12px;opacity:.85}
+.banner{display:flex;gap:12px;align-items:flex-start;margin-top:18px;background:var(--wait-soft);border:1px solid color-mix(in srgb,var(--wait) 30%,transparent);color:var(--ink);border-radius:14px;padding:12px 16px;font-size:14px}
+.banner .ic{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--wait);color:#fff;font-weight:800}
+
+/* ---------- sections ---------- */
+section{margin-top:28px}
+.sec-head{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.sec-num{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand-2))}
+.sec-head h2{margin:0;font-size:22px;letter-spacing:-.01em}
+.sec-head .owner{margin-left:auto}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px}
+.card + .card{margin-top:14px}
+.card h3{margin:0 0 8px;font-size:16px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+ul.clean{margin:6px 0 0;padding-left:18px} ul.clean li{margin:4px 0}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap;line-height:1.7}
+.chip.A{color:var(--a);background:var(--a-soft)} .chip.B{color:var(--b);background:var(--b-soft)}
+.chip.AB{color:var(--ab);background:var(--ab-soft)} .chip.W{color:var(--wait);background:var(--wait-soft)}
+.chip.C{color:var(--crit);background:var(--crit-soft)} .chip.N{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.A{background:var(--a)} .dot.B{background:var(--b)} .dot.AB{background:var(--ab)} .dot.W{background:var(--wait)}
+
+/* question block */
+.question{border-left:4px solid var(--brand);background:linear-gradient(90deg,var(--brand-soft),transparent 70%)}
+.question p{font-size:16px;margin:0}
+.feature{position:relative;padding-top:18px}
+.feature .k{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
+.hyp{display:flex;gap:14px}
+.hyp .id{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:var(--brand-soft);color:var(--brand)}
+.hyp p{margin:2px 0}
+
+/* compare */
+.compare{display:grid;grid-template-columns:1fr 34px 1fr;gap:0;align-items:stretch}
+.compare + .compare{margin-top:10px}
+.compare .old,.compare .new{padding:14px 16px;border-radius:12px;font-size:14px}
+.compare .old{background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+.compare .new{background:var(--b-soft);border:1px solid color-mix(in srgb,var(--b) 30%,transparent)}
+.compare .arrow{display:grid;place-items:center;color:var(--muted);font-size:20px}
+.compare-head{display:grid;grid-template-columns:1fr 34px 1fr;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+
+/* tables */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;margin:4px 0}
+.tbl th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.tbl th:first-child{border-top-left-radius:10px} .tbl th:last-child{border-top-right-radius:10px}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:color-mix(in srgb,var(--surface-2) 60%,transparent)}
+.tbl td:first-child{font-weight:600}
+.scroll{overflow-x:auto}
+
+/* formula */
+.formula{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:17px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;display:inline-block}
+.fcard .k{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+
+/* topology */
+.topo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center}
+.topo svg{width:100%;height:auto}
+.node rect{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.node text{fill:var(--ink);font:600 13px Inter,system-ui,sans-serif}
+.node .sub{fill:var(--muted);font:500 11px Inter,system-ui,sans-serif}
+.edge{stroke:var(--muted);stroke-width:2;opacity:.55}
+.atk{stroke:var(--crit);stroke-width:2;stroke-dasharray:6 5;fill:none}
+.legend-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+
+/* kv */
+.kv{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kv div{padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.kv div:nth-last-child(-n+2){border-bottom:none}
+.kv .k{background:var(--surface-2);font-weight:700;color:var(--muted);font-size:13px}
+
+/* roles */
+.role{border-top:5px solid var(--a)} .role.b{border-top-color:var(--b)}
+.avatar{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;background:linear-gradient(135deg,#2563eb,#60a5fa)}
+.role.b .avatar{background:linear-gradient(135deg,#059669,#34d399)}
+.role-head{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.role-head h3{margin:0}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+
+/* code */
+pre.code{margin:0;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:18px 20px;overflow:auto;font:13px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace}
+pre.code .c{color:#7dd3fc} pre.code .m{color:#94a3b8}
+
+/* timeline */
+details.week{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-top:14px;overflow:hidden}
+details.week>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 20px;font-weight:700}
+details.week>summary::-webkit-details-marker{display:none}
+details.week>summary .wk{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;border-radius:10px;padding:4px 10px;font-size:13px}
+details.week>summary .chev{margin-left:auto;transition:transform .2s;color:var(--muted)}
+details.week[open]>summary .chev{transform:rotate(90deg)}
+.days{padding:0 20px 18px;display:grid;gap:12px}
+.day{border:1px solid var(--line);border-radius:14px;background:var(--surface-2);overflow:hidden;transition:opacity .2s}
+.day.done{opacity:.55}
+.day-head{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+.dnum{font-weight:800;font-size:15px}
+.ddate{color:var(--muted);font-size:13px}
+.dcheck{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;text-align:right}
+.lanes{display:grid;grid-template-columns:1fr 1fr}
+.lane{padding:12px 14px;font-size:14px}
+.lane+.lane{border-left:1px solid var(--line)}
+.lane .who{margin-bottom:6px}
+.lane.full{grid-column:1/-1}
+.waitrow{display:flex;gap:8px;align-items:flex-start;padding:9px 14px;border-top:1px dashed var(--line);background:var(--wait-soft);font-size:13px}
+.milestone{border-color:color-mix(in srgb,var(--crit) 45%,var(--line))}
+.milestone .day-head{background:var(--crit-soft)}
+input[type=checkbox].tick{appearance:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;flex:none;transition:all .15s}
+input[type=checkbox].tick:checked{background:var(--ok);border-color:var(--ok)}
+input[type=checkbox].tick:checked::after{content:"✓";color:#fff;font-size:13px;font-weight:800;line-height:1}
+
+/* handoff timeline */
+.hand{position:relative;padding-left:26px}
+.hand::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.hitem{position:relative;margin-bottom:14px}
+.hitem::before{content:"";position:absolute;left:-23px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:3px solid var(--brand)}
+.hitem.crit::before{border-color:var(--crit)}
+.hitem .when{font-weight:800}
+.hitem .late{font-size:13px;color:var(--muted)}
+
+/* checklist */
+.checklist{display:grid;gap:8px}
+.citem{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.citem.done{opacity:.6}
+.citem .txt{flex:1;font-size:14px}
+.citem .guard{font-size:12px;color:var(--muted)}
+
+/* deliverables */
+.deliv{display:flex;flex-direction:column;gap:6px}
+.deliv .pts{font-size:12px;font-weight:700;color:var(--brand)}
+.deliv .due{font-size:12px;color:var(--muted)}
+.score{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.score div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;box-shadow:var(--shadow)}
+.score b{font-size:24px;display:block;color:var(--brand)}
+.score span{font-size:12px;color:var(--muted)}
+
+/* rules */
+.rule{display:flex;gap:12px;align-items:flex-start}
+.rule .ic{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);font-weight:800}
+
+footer{margin:40px 0 20px;font-size:13px;color:var(--muted)}
+
+@media (max-width:1100px){.layout{grid-template-columns:1fr}aside{position:static;height:auto}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.g2,.g3,.g4,.topo,.lanes,.score{grid-template-columns:1fr}.lane+.lane{border-left:none;border-top:1px solid var(--line)}.compare,.compare-head{grid-template-columns:1fr}.compare .arrow{display:none}.kv{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{font-size:26px}}
+@media print{aside{display:none}.layout{grid-template-columns:1fr}details.week{break-inside:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ================= BARRE LATÉRALE ================= -->
+<aside>
+  <div class="side-card">
+    <p class="side-title">Sommaire</p>
+    <ul class="toc" id="toc">
+      <li><a href="#idea"><span class="n">1</span>L'étude en une minute</a></li>
+      <li><a href="#new"><span class="n">2</span>Ce qui est nouveau</a></li>
+      <li><a href="#env"><span class="n">3</span>Environnement (S/A/O/R)</a></li>
+      <li><a href="#course"><span class="n">4</span>Lien avec le cours</a></li>
+      <li><a href="#protocol"><span class="n">5</span>Protocole</a></li>
+      <li><a href="#roles"><span class="n">6</span>Rôles</a></li>
+      <li><a href="#contract"><span class="n">7</span>Contrat d'interface</a></li>
+      <li><a href="#plan"><span class="n">8</span>Planning jour par jour</a></li>
+      <li><a href="#handoffs"><span class="n">9</span>Passations et attentes</a></li>
+      <li><a href="#tests"><span class="n">10</span>Vérifications</a></li>
+      <li><a href="#deliv"><span class="n">11</span>Livrables et barème</a></li>
+      <li><a href="#risks"><span class="n">12</span>Risques</a></li>
+      <li><a href="#rules"><span class="n">13</span>Règles d'équipe</a></li>
+    </ul>
+    <div class="legend">
+      <div><span class="dot A"></span>Membre A · Environnement &amp; méthodes exactes</div>
+      <div><span class="dot B"></span>Membre B · Agent &amp; expériences</div>
+      <div><span class="dot AB"></span>Les deux ensemble</div>
+      <div><span class="dot W"></span>Attend l'autre membre</div>
+    </div>
+    <div class="progress-wrap">
+      <p class="side-title" style="margin-bottom:8px">Avancement de l'équipe</p>
+      <div class="bar"><i id="barSide"></i></div>
+      <div class="progress-txt"><span id="progSide">0 sur 0 terminé</span><a href="#" id="resetBtn">réinitialiser</a></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ================= CONTENU ================= -->
+<main>
+
+<header class="hero">
+  <span class="eyebrow">Projet de recherche · 3 semaines · 2 membres</span>
+  <h1>Mesurer les améliorations de DQN face à l'optimum exact</h1>
+  <p>Une ablation factorielle 2³ de Double DQN, Dueling et du replay priorisé, ancrée dans le cours, pour la défense d'un réseau sous alertes bruitées.</p>
+  <div class="stats">
+    <div class="stat"><b>8</b><span>configurations (2³)</span></div>
+    <div class="stat"><b>10</b><span>graines par config</span></div>
+    <div class="stat"><b>240</b><span>entraînements</span></div>
+    <div class="stat"><b>769</b><span>états résolus exactement</span></div>
+    <div class="stat"><b id="progHero">0 %</b><span>du plan réalisé</span></div>
+  </div>
+</header>
+
+<div class="banner"><span class="ic">!</span><div><b>Dates supposées.</b> Jour 1 = lundi 30 nov. 2026, rendu final = Jour 21 (dim. 20 déc. 2026). La <i>note de cadrage</i> est prévue au Jour 3. Si l'enseignant donne d'autres dates, décalez le planning en gardant l'ordre. Cochez les cases au fur et à mesure : l'avancement est enregistré dans ce navigateur.</div></div>
+
+<!-- ================= 1 ================= -->
+<section id="idea">
+  <div class="sec-head"><span class="sec-num">1</span><h2>L'étude en une minute</h2></div>
+  <div class="card question">
+    <p><b>Question de recherche.</b> Parmi Double DQN, Dueling et le replay priorisé (PER), lesquelles font réellement progresser DQN quand il défend un réseau simulé à partir d'alertes bruitées, seules ou combinées ? <b>La réponse change-t-elle quand les alertes deviennent plus bruitées ?</b></p>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card feature">
+      <div class="k">Variation personnelle · partie 1</div>
+      <h3>Ancrage sur l'optimum exact</h3>
+      <p class="muted">Chaque agent est comparé à l'<b>optimum exact</b> calculé avec les algorithmes du cours (itération sur les valeurs, itération sur les politiques, programmation linéaire). Chaque agent reçoit aussi une <b>valeur exacte</b> et une <b>surestimation exacte</b>, sans bruit Monte-Carlo.</p>
+    </div>
+    <div class="card feature">
+      <div class="k">Variation personnelle · partie 2</div>
+      <h3>Balayage du bruit des alertes</h3>
+      <p class="muted">Le plan factoriel 2³ complet est répété à trois taux de fausses alertes (FPR = 0,05 / 0,15 / 0,30). On teste une prédiction publiée : le PER rejoue les transitions dont l'erreur n'est que du bruit (Carrasco-Davis et al., RLC 2025), donc son bénéfice devrait diminuer quand les alertes deviennent plus bruitées.</p>
+    </div>
+  </div>
+
+  <h3 style="margin:22px 0 10px">Hypothèses pré-enregistrées <span class="chip N">fixées avant tout lancement principal</span></h3>
+  <div class="grid g2">
+    <div class="card hyp"><div class="id">H1</div><div><p><b>Double DQN réduit le biais de surestimation exact.</b> Son effet sur la valeur finale peut être non significatif.</p><p class="small muted">Test : effet principal de <code>double</code> sur la surestimation et le score normalisé · Base : van Hasselt 2016 ; Hessel 2018 ; Nagarajan 2025</p></div></div>
+    <div class="card hyp"><div class="id">H2</div><div><p><b>L'effet du PER diminue quand le FPR augmente</b> (interaction PER × FPR &lt; 0).</p><p class="small muted">Test : contraste d'interaction sur les 3 niveaux de bruit · Base : Schaul 2016 ; Carrasco-Davis 2025 ; Panahi 2024</p></div></div>
+    <div class="card hyp"><div class="id">H3</div><div><p><b>Dueling aide</b>, car beaucoup des 16 actions ont des valeurs presque égales.</p><p class="small muted">Test : effet principal de <code>dueling</code> · Base : Wang 2016 (le gain augmente avec le nombre d'actions)</p></div></div>
+    <div class="card hyp"><div class="id">H4</div><div><p><b>Les effets ne sont pas additifs</b> : au moins une interaction d'ordre 2 est non nulle.</p><p class="small muted">Test : contrastes d'ordre 2, correction de Holm · Base : Schaul 2016 ; Revisiting Rainbow 2021</p></div></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Chacune peut se révéler nulle ou négative, et c'est acceptable : l'énoncé dit qu'un résultat non significatif bien analysé est valable, et 14 points sur 20 récompensent la rigueur, pas le score.</p>
+</section>
+
+<!-- ================= 2 ================= -->
+<section id="new">
+  <div class="sec-head"><span class="sec-num">2</span><h2>Ce qui est nouveau (et pas une copie)</h2></div>
+  <div class="card">
+    <div class="compare-head"><span>Ce qui existe déjà</span><span></span><span>Ce que nous apportons</span></div>
+    <div class="compare"><div class="old">Les articles de cyberdéfense utilisent DQN de base (Tholl et al. 2025, arXiv:2508.19278, sur CAGE-2), regroupent les améliorations sans ablation (Zhu et al. 2024, Computers &amp; Security : Double + Dueling combinés) ou comparent quelques variantes une à une (Shen et al. 2024, IEEE IoT Journal).</div><div class="arrow">→</div><div class="new"><b>À notre connaissance</b>, le premier plan factoriel 2³ complet de Double, Dueling et PER sur une tâche de cyberdéfense, avec les interactions entre composants.</div></div>
+    <div class="compare"><div class="old">Les ablations en RL (Rainbow, Revisiting Rainbow) utilisent des retours Monte-Carlo bruités et ajoutent ou retirent un composant à la fois.</div><div class="arrow">→</div><div class="new"><b>Évaluation exacte</b> de chaque politique apprise avec V<sup>α</sup>(f) = (I − αP(f))<sup>−1</sup>R(f) : écart exact à l'optimum et surestimation exacte, sans bruit d'évaluation.</div></div>
+    <div class="compare"><div class="old">Carrasco-Davis et al. (RLC 2025) montrent que la priorité par erreur TD favorise les transitions bruitées, sur des tâches tabulaires et sur Atari, mais pas sur une tâche de sécurité ni avec un bruit d'observation contrôlé.</div><div class="arrow">→</div><div class="new">Un <b>test direct sur une tâche de sécurité</b>, avec le bruit des alertes comme variable contrôlée.</div></div>
+    <div class="compare"><div class="old">Hammar &amp; Stadler relient la réponse aux intrusions à la théorie des MDP, sans comparer de variantes de DQN.</div><div class="arrow">→</div><div class="new">Nous montrons qu'une politique sans mémoire fondée sur les alertes <b>est une stratégie stationnaire randomisée f ∈ F<sub>S</sub></b> du cours, et nous l'utilisons pour évaluer DQN exactement.</div></div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section id="env">
+  <div class="sec-head"><span class="sec-num">3</span><h2>Spécification de l'environnement (S/A/O/R)</h2><span class="owner chip A">Responsable : Membre A</span></div>
+  <div class="card">
+    <div class="topo">
+      <svg viewBox="0 0 600 430" role="img" aria-label="Topologie : Internet entre par H1 serveur web ; H1 est relié à H2 et H3 postes de travail, reliés entre eux et à H4 serveur de fichiers ; H4 est relié à H5 base de données">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+        <line class="edge" x1="300" y1="70" x2="170" y2="180"/><line class="edge" x1="300" y1="70" x2="430" y2="180"/>
+        <line class="edge" x1="170" y1="180" x2="430" y2="180"/><line class="edge" x1="170" y1="180" x2="300" y2="285"/>
+        <line class="edge" x1="430" y1="180" x2="300" y2="285"/><line class="edge" x1="300" y1="285" x2="300" y2="385"/>
+        <path class="atk" d="M40,40 C120,30 180,40 232,62" marker-end="url(#arr)"/>
+        <path class="atk" d="M40,240 C70,220 85,205 102,195" marker-end="url(#arr)"/>
+        <path class="atk" d="M560,240 C530,220 515,205 498,195" marker-end="url(#arr)"/>
+        <text x="18" y="30" style="fill:#dc2626;font:700 12px Inter,system-ui">Internet · p_ext</text>
+        <text x="8" y="262" style="fill:#dc2626;font:700 11px Inter,system-ui">hameçonnage</text>
+        <text x="510" y="262" style="fill:#dc2626;font:700 11px Inter,system-ui">hameçonnage</text>
+        <g class="node"><rect x="235" y="45" width="130" height="50" rx="12"/><text x="300" y="66" text-anchor="middle">H1 · Serveur web</text><text class="sub" x="300" y="83" text-anchor="middle">DMZ · point d'entrée</text></g>
+        <g class="node"><rect x="105" y="155" width="130" height="50" rx="12"/><text x="170" y="176" text-anchor="middle">H2 · Poste</text><text class="sub" x="170" y="193" text-anchor="middle">utilisateur</text></g>
+        <g class="node"><rect x="365" y="155" width="130" height="50" rx="12"/><text x="430" y="176" text-anchor="middle">H3 · Poste</text><text class="sub" x="430" y="193" text-anchor="middle">utilisateur</text></g>
+        <g class="node"><rect x="235" y="260" width="130" height="50" rx="12" style="stroke:#f59e0b;stroke-width:2.5"/><text x="300" y="281" text-anchor="middle">H4 · Fichiers</text><text class="sub" x="300" y="298" text-anchor="middle">coût −2 si compromis</text></g>
+        <g class="node"><rect x="225" y="360" width="150" height="50" rx="12" style="stroke:#dc2626;stroke-width:2.5"/><text x="300" y="381" text-anchor="middle">H5 · Base de données</text><text class="sub" x="300" y="398" text-anchor="middle">critique · terminal</text></g>
+      </svg>
+      <div>
+        <p>Un petit réseau d'entreprise de 5 hôtes, écrit <b>à la fois</b> comme environnement Gymnasium <b>et</b> comme PDM explicite (E, A, P, R), pour que les algorithmes du cours puissent le résoudre exactement.</p>
+        <div class="kv" style="margin-top:12px">
+          <div class="k">États |E|</div><div><b>769</b> = 4⁴ × 3 + 1 terminal</div>
+          <div class="k">Actions |A|</div><div><b>16</b> = isoler / restaurer / patcher × 5 hôtes + attendre</div>
+          <div class="k">Observation</div><div>10 bits : alerte<sub>i</sub> + isolé<sub>i</sub></div>
+          <div class="k">Actualisation</div><div>α = 0,95 (notation du cours)</div>
+          <div class="k">Horizon</div><div>T = 100 (troncature)</div>
+        </div>
+        <p class="small muted" style="margin-top:10px">Toutes les valeurs sont des propositions initiales. Elles sont calibrées au Jour 5, <b>avant tout réglage de l'agent</b>, puis figées.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card scroll">
+    <table class="tbl">
+      <tr><th>Élément</th><th>Définition</th><th>Justification (pour le tableau du rapport)</th></tr>
+      <tr><td>Statut d'un hôte</td><td>H1–H4 ∈ {V vulnérable-sain, P patché-sain, C compromis, X isolé} ; H5 ∈ {V, P, X}, car « H5 compromis » termine l'épisode</td><td>Statuts minimaux qui rendent isoler, restaurer et patcher tous utiles ; propagation de type SIS (Chakrabarti 2008 ; Pastor-Satorras 2015)</td></tr>
+      <tr><td>Espace d'états E</td><td>4<sup>4</sup> × 3 + 1 terminal = <b>769 états</b></td><td>Assez petit pour VI/PI/PL exacts, assez grand pour que DQN doive généraliser</td></tr>
+      <tr><td>Actions A</td><td>Discrete(16) : {isoler i, restaurer i, patcher i} pour chaque hôte, plus attendre</td><td>Exactement les actions de l'énoncé ; tête plate 3N+1 (DQN standard)</td></tr>
+      <tr><td>Propagation</td><td>Chaque hôte C non isolé infecte chaque voisin : V avec p<sub>inf</sub> = 0,15, P avec p<sub>inf</sub>·κ (κ = 0,2). Le patch expire P→V avec p<sub>dec</sub> = 0,05</td><td>Un patch réduit le risque sans immuniser pour toujours, donc la tâche reste non triviale</td></tr>
+      <tr><td>Effets des actions</td><td>isoler i : i→X ; restaurer i : C ou X → V ; patcher i : V→P (sans effet sur C)</td><td>Compromis sécurité / disponibilité (sémantique de Yawning Titan)</td></tr>
+      <tr><td>Observation O</td><td>alerte<sub>i</sub> se déclenche avec probabilité TPR si C, FPR sinon, 0 si isolé ; isolé<sub>i</sub> est connu exactement ; le statut de patch n'est <b>pas</b> observé</td><td>Modèle d'alertes bruitées (Miehling et al., IEEE TIFS 2018) ; le défenseur sait ce qu'il a isolé</td></tr>
+      <tr><td>Bruit des alertes</td><td>TPR = 0,90 fixe ; FPR ∈ {0,05, <b>0,15 par défaut</b>, 0,30}</td><td>L'axe de la variation, d'un bon IDS à un IDS très bruité</td></tr>
+      <tr><td>Récompense r<sub>ia</sub></td><td>−1 par hôte compromis par pas (H4 : −2) ; −0,5 par hôte isolé par pas ; restaurer −1 ; patcher −0,2 ; attendre 0 ; H5 compromis : −20 et <b>état terminal</b></td><td>Coûts sécurité + disponibilité + action (Miehling 2018 ; ratios de Yawning Titan) ; volontairement simple pour éviter le « reward hacking » (Bates et al. 2026)</td></tr>
+      <tr><td>Fin d'épisode</td><td>Fin réelle = base de données compromise ; troncature = horizon T = 100</td><td>Les deux cas existent, ce qui permet de montrer qu'ils sont bien traités</td></tr>
+      <tr><td>État initial</td><td>Tous les hôtes V (μ = masse ponctuelle)</td><td>Identique pour l'évaluation exacte et simulée</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ================= 4 ================= -->
+<section id="course">
+  <div class="sec-head"><span class="sec-num">4</span><h2>Le lien avec le cours : évaluation exacte</h2></div>
+  <p class="muted" style="margin-top:-4px">Notation du cours partout (voir le polycopié <i>Cours RL M2 AIDC</i>). Correspondance avec les articles DQN : γ ↔ α (actualisation), taux d'apprentissage = η, exposant de priorité du PER = ω, exposant d'importance = β<sub>IS</sub>.</p>
+  <div class="grid g2">
+    <div class="card fcard"><div class="k">Optimum oracle · VI, PI (cours) + PL (contrôle)</div><div class="formula">V<sub>i</sub> = max<sub>a</sub> { r<sub>ia</sub> + α Σ<sub>j</sub> P<sub>iaj</sub> V<sub>j</sub> }</div><p class="small muted">Borne supérieure avec l'état complet. VI (Bellman) et l'itération sur les politiques sont les méthodes du cours ; la PL, hors cours, sert seulement de contrôle supplémentaire. Les trois doivent concorder : c'est un test de correction intégré.</p></div>
+    <div class="card fcard"><div class="k">Stratégie induite par un agent</div><div class="formula">f(i,a) = Σ<sub>o</sub> O(o|i) · 1[π(o) = a]</div><p class="small muted">Transforme toute politique sans mémoire fondée sur les alertes en stratégie stationnaire randomisée f ∈ F<sub>S</sub>.</p></div>
+    <div class="card fcard"><div class="k">Valeur exacte de l'agent</div><div class="formula">V<sup>α</sup>(f) = (I − αP(f))<sup>−1</sup> R(f)</div><p class="small muted">Score exact de chaque variante de DQN et de chaque référence, sans bruit Monte-Carlo.</p></div>
+    <div class="card fcard"><div class="k">Score normalisé (métrique principale)</div><div class="formula">S(f) = (J(f) − J<sub>alé</sub>) / (J<sub>oracle</sub> − J<sub>alé</sub>)</div><p class="small muted">J = μᵀV<sup>α</sup>. 0 = aléatoire, 1 = oracle.</p></div>
+    <div class="card fcard"><div class="k">Surestimation exacte · teste H1</div><div class="formula">E<sub>i∼d(f), o∼O(·|i)</sub>[ max<sub>a</sub> Q<sub>θ</sub>(o,a) − V<sup>α</sup><sub>i</sub>(f) ]</div><p class="small muted">avec d(f)ᵀ = (1 − α) μᵀ(I − αP(f))<sup>−1</sup>, l'occupation actualisée, état terminal exclu (la loi stationnaire serait concentrée sur l'état absorbant). Mesure directement le mécanisme de Double DQN.</p></div>
+    <div class="card fcard"><div class="k">Bonus · occupation vs dual du PL</div><div class="formula">fréquences de l'agent ↔ x*<sub>ia</sub></div><p class="small muted">Figure d'interprétation, seulement si le temps le permet.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><b>Pourquoi cela fonctionne.</b> <span class="muted">L'agent ne voit que l'observation courante (politique sans mémoire), et O(o|i) est connu en forme fermée. La boucle « état caché → alerte → action → état caché suivant » est donc une chaîne de Markov sur E de matrice P(f), que le cours évalue exactement. Les références sont aussi sans mémoire (y compris le patch <b>aléatoire</b>, choisi exprès à la place d'un patch tournant qui exigerait un compteur), donc elles ont aussi des valeurs exactes.</span></div>
+</section>
+
+<!-- ================= 5 ================= -->
+<section id="protocol">
+  <div class="sec-head"><span class="sec-num">5</span><h2>Protocole expérimental</h2><span class="owner chip C">Pré-enregistré · tag protocol-v1</span></div>
+  <div class="card">
+    <div class="kv">
+      <div class="k">Configurations</div><div>2³ = 8 : toutes les combinaisons de <code>double</code>, <code>dueling</code>, <code>per</code> ∈ {non, oui}</div>
+      <div class="k">Campagne principale</div><div>8 configs × <b>10 graines</b> à FPR = 0,15 → <b>80 entraînements</b> (énoncé : ≥ 5, ≥ 8 recommandé)</div>
+      <div class="k">Campagne de variation</div><div>Mêmes 8 × 10 à FPR = 0,05 et 0,30 → <b>160 entraînements</b> (240 au total)</div>
+      <div class="k">Hyperparamètres</div><div><b>Un seul jeu commun aux 8 configs</b> (règle de l'énoncé), choisi par un pilote sur DQN de base uniquement, avec les graines pilotes 900–902 (jamais réutilisées). Proposition : MLP 2×128, Adam η = 5e-4, batch 64, mémoire 50k, synchro cible tous les 1 000 pas, ε 1,0 → 0,05 sur 50k pas, budget 150k pas, perte de Huber ; PER ω = 0,6, β<sub>IS</sub> 0,4 → 1,0</div>
+      <div class="k">Graines</div><div>Graines de test 0–9, partagées entre configs (plan apparié) ; flux aléatoires séparés pour l'environnement, l'agent et l'évaluation</div>
+      <div class="k">Évaluation</div><div>Tous les 5k pas : S(f) exact de la politique gloutonne (ε = 0). À la fin : aussi 100 épisodes Monte-Carlo sur un <b>environnement d'évaluation séparé</b>, graines 10 000+</div>
+      <div class="k">Métrique principale</div><div>Score normalisé final S(f), calculé exactement</div>
+      <div class="k">Métriques secondaires</div><div>Aire sous la courbe d'apprentissage · surestimation exacte · retour Monte-Carlo · % d'épisodes avec la base compromise · nombre moyen d'hôtes isolés</div>
+      <div class="k">Références</div><div>Aléatoire · « restaurer tout hôte en alerte » · « isoler sur alerte, restaurer au pas suivant » · patch aléatoire (sans alerte : patcher un hôte au hasard avec probabilité q) + restauration sur alerte · oracle V<sup>α</sup>. Toutes sans mémoire, donc dans F<sub>S</sub></div>
+      <div class="k">Statistiques</div><div>Moyenne ± IC à 95 % par bootstrap (10k rééchantillonnages) · courbes avec bandes d'IC à 95 % · effets principaux et interactions en contrastes appariés par graine · Holm sur 7 effets · Wilcoxon en vérification · <b>test d'équivalence TOST</b> pour « pas d'effet » (SESOI ΔS = 0,05)</div>
+      <div class="k">Gel</div><div>Commité et tagué <code>protocol-v1</code> au Jour 7. Toute modification ultérieure va dans <code>DEVIATIONS.md</code> et est signalée</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6 ================= -->
+<section id="roles">
+  <div class="sec-head"><span class="sec-num">6</span><h2>Rôles : qui est responsable de quoi</h2></div>
+  <div class="grid g2">
+    <div class="card role">
+      <div class="role-head"><div class="avatar">A</div><div><h3>Membre A</h3><span class="muted small">Environnement &amp; méthodes exactes</span></div></div>
+      <p class="small muted">Le monde dans lequel l'agent évolue, et la vérité exacte à laquelle on le compare.</p>
+      <div class="files"><code>env/cyber_env.py</code><code>env/model.py</code><code>exact/vi.py</code><code>exact/pi.py</code><code>exact/lp.py</code><code>exact/policy_eval.py</code><code>baselines/</code><code>tests/test_env.py</code><code>tests/test_exact.py</code></div>
+      <ul class="clean small">
+        <li>Lance la <b>campagne de variation</b> (FPR 0,05 / 0,30)</li>
+        <li>Rapport : environnement, lien avec le cours, travaux connexes</li>
+        <li>Soutenance : contexte, environnement, méthodes exactes (≈ 5 min)</li>
+      </ul>
+    </div>
+    <div class="card role b">
+      <div class="role-head"><div class="avatar">B</div><div><h3>Membre B</h3><span class="muted small">Agent &amp; expériences</span></div></div>
+      <p class="small muted">L'agent apprenant, et la machinerie qui lance et analyse les 240 expériences.</p>
+      <div class="files"><code>agent/networks.py</code><code>agent/replay.py</code><code>agent/dqn.py</code><code>train.py</code><code>configs/</code><code>run_campaign.py</code><code>analysis/stats.py</code><code>analysis/plots.py</code><code>tests/test_agent.py</code></div>
+      <ul class="clean small">
+        <li>Lance la <b>campagne principale</b> (FPR 0,15)</li>
+        <li>Rapport : algorithmes, protocole, résultats</li>
+        <li>Soutenance : variantes de DQN, protocole, résultats (≈ 5 min)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px"><span class="chip AB">Les deux</span> <code>README.md</code> · <code>CONTRIBUTIONS.md</code> (chaque jour) · <code>DEVIATIONS.md</code> · note de cadrage · discussion · limites · conclusion · article · diapositives. <b>Chaque membre doit pouvoir expliquer chaque ligne du code de l'autre</b> (revue croisée au Jour 19).</div>
+</section>
+
+<!-- ================= 7 ================= -->
+<section id="contract">
+  <div class="sec-head"><span class="sec-num">7</span><h2>Contrat d'interface</h2><span class="owner chip AB">Validé au Jour 1, puis figé</span></div>
+  <p class="muted" style="margin-top:-4px">C'est ce qui vous permet de travailler en parallèle : B peut construire l'agent à partir de ce contrat avant que l'environnement de A soit terminé.</p>
+<pre class="code"><span class="c"># Environnement (fourni par A)</span>
+env = CyberDefenseEnv(fpr=0.15, tpr=0.90, seed=s)      <span class="m"># API Gymnasium</span>
+obs, info = env.reset(seed=s)                           <span class="m"># obs : np.float32[10] = [alerte_1..5, isolé_1..5]</span>
+obs, r, terminated, truncated, info = env.step(a)       <span class="m"># a dans Discrete(16) : a = 3*i + op, op ∈ {0 isoler, 1 restaurer, 2 patcher} ; 15 = attendre</span>
+info["state_index"]                                     <span class="m"># identifiant de l'état caché, pour les logs uniquement, jamais donné à l'agent</span>
+model = env.model                                       <span class="m"># model.P[a] creuse |E|×|E|, model.R [|E|,|A|], model.obs_prob(i), model.mu</span>
+
+<span class="c"># Agent (fourni par B)</span>
+agent.act(obs, greedy=True) -> int                      <span class="m"># ε = 0 en mode glouton</span>
+agent.q_values(obs_batch) -> np.ndarray[n, 16]
+agent.policy_table() -> np.ndarray[n_obs]               <span class="m"># action gloutonne pour chaque indice d'observation</span>
+
+<span class="c"># Évaluateur exact (fourni par A)</span>
+evaluate_exact(policy_table, q_table, model, alpha) -> {"J", "S", "overestimation"}
+
+<span class="c"># Format des logs (écrit par B, lu par les deux) : une ligne CSV par point d'évaluation</span>
+run_id, config, double, dueling, per, fpr, seed, step, S_exact, J_exact, overest,
+mc_return, db_compromised_rate, mean_isolated, loss, epsilon, wall_time</pre>
+</section>
+
+<!-- ================= 8 ================= -->
+<section id="plan">
+  <div class="sec-head"><span class="sec-num">8</span><h2>Planning jour par jour</h2></div>
+  <p class="muted" style="margin-top:-4px">Cochez chaque jour une fois terminé. Les bandes orange indiquent qu'un membre attend l'autre. Chaque journée se termine par un commit et une ligne dans <code>CONTRIBUTIONS.md</code>.</p>
+
+  <details class="week" open>
+    <summary><span class="wk">Semaine 1</span> Construire et vérifier <span class="muted small" style="font-weight:500">· rien de gros ne tourne tant que chaque composant n'est pas testé</span><span class="chev">▶</span></summary>
+    <div class="days">
+
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d1"><span class="dnum">J1</span><span class="ddate">lun. 30 nov.</span><span class="dcheck">✓ Contrat commité · stub d'environnement importable</span></div>
+        <div class="lanes"><div class="lane full"><div class="who"><span class="chip AB">Les deux</span></div>Réunion de lancement (1 h) : lire ce plan, valider le contrat d'interface (§7), créer le dépôt Git, <code>CONTRIBUTIONS.md</code> et le projet Overleaf.</div></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip A">A</span></div>Rédiger sur papier le tableau S/A/O/R et les règles de transition ; publier un <b>stub d'environnement</b> avec les bons espaces et une dynamique aléatoire.</div><div class="lane"><div class="who"><span class="chip B">B</span></div>Squelette du dépôt, système de configuration (YAML/dataclass), utilitaire de graines, logger CSV conforme au format des logs.</div></div></div>
+
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d2"><span class="dnum">J2</span><span class="ddate">mar. 1 déc.</span><span class="dcheck">✓ DQN de base apprend CartPole</span></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip A">A</span></div>Implémenter la vraie dynamique dans <code>cyber_env.py</code> + <code>model.py</code> (P, R, O, μ explicites).</div><div class="lane"><div class="who"><span class="chip B">B</span></div>DQN de base : réseau Q, mémoire de rejeu uniforme, réseau cible, ε-greedy, perte de Huber. Test sur le stub et sur CartPole.</div></div>
+        <div class="waitrow"><span class="chip W">utilise</span>B travaille sur le stub de A livré en J1. Pas de blocage.</div></div>
+
+      <div class="day milestone"><div class="day-head"><input class="tick track" type="checkbox" data-key="d3"><span class="dnum">J3</span><span class="ddate">mer. 2 déc.</span><span class="chip C">Note de cadrage rendue</span></div>
+        <div class="lanes"><div class="lane full"><div class="who"><span class="chip AB">Les deux</span></div><b>Note de cadrage (1 page)</b> : A rédige la question et la variation ; B rédige le protocole et la répartition des tâches. Rendre.</div></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip A">A</span></div>Tests de l'environnement : les probabilités somment à 1 ; un hôte isolé n'est jamais infecté et n'infecte jamais ; l'état terminal est absorbant ; le simulateur correspond au modèle explicite.</div><div class="lane"><div class="who"><span class="chip B">B</span></div>Option <code>double</code> (le réseau en ligne choisit, le réseau cible évalue) et tête <code>dueling</code> (V + A − moyenne de A), chacune avec un test unitaire contre une cible calculée à la main.</div></div></div>
+
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d4"><span class="dnum">J4</span><span class="ddate">jeu. 3 déc.</span><span class="dcheck">✓ Tous les tests des solveurs et du PER passent</span></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip A">A</span></div>Solveurs du cours : VI, PI et PL (scipy <code>linprog</code>). Test <b>VI = PI = PL</b> sur l'environnement et sur l'exemple du TD2 Ex 2 Q3 (α = ½ : politique optimale (a2, a2), V = (11/2, 8)).</div><div class="lane"><div class="who"><span class="chip B">B</span></div>PER : sum-tree, priorités (|δ|+ε)<sup>ω</sup>, poids w = (N·P(i))<sup>−β</sup>/max w, β recuit jusqu'à 1. Tests : l'échantillonnage respecte les priorités ; poids ≤ 1.</div></div></div>
+
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d5"><span class="dnum">J5</span><span class="ddate">ven. 4 déc.</span><span class="dcheck">✓ Environnement figé v1.0 · chaîne d'entraînement complète</span></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip A">A</span></div>Évaluateur exact : f ∈ F<sub>S</sub> induite, V<sup>α</sup>(f), S(f), surestimation. Test : exact = Monte-Carlo (dans l'IC) pour les 4 références. <b>Calibrer</b> les paramètres pour que les heuristiques obtiennent S ≈ 0,3–0,6, puis <b>figer l'environnement</b>.</div><div class="lane"><div class="who"><span class="chip B">B</span></div>Lanceur : <code>train.py</code> (une config + une graine → CSV), <code>run_campaign.py</code> (en parallèle), environnement d'évaluation séparé, <code>agent.policy_table()</code>. Test : les configs ne diffèrent <b>que</b> par les 3 options.</div></div>
+        <div class="waitrow"><span class="chip W">attend</span>A a besoin de <code>policy_table()</code> de B (après-midi) · B a besoin de l'environnement figé + de l'évaluateur de A (soir) · <b>chemin critique</b></div></div>
+
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d6"><span class="dnum">J6</span><span class="ddate">sam. 5 déc.</span><span class="dcheck">✓ Journal des essais rapides + hyperparamètres communs</span></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip AB">Les deux</span></div><b>Journée d'intégration.</b> Essais rapides : chaque option seule et toutes ensemble, 1 graine, 30k pas. A vérifie les valeurs exactes ; B vérifie les logs.</div><div class="lane"><div class="who"><span class="chip AB">Les deux</span></div>Pilote d'hyperparamètres sur <b>DQN de base uniquement</b> (graines pilotes 900–902, 3–4 réglages) → choisir le jeu commun.</div></div>
+        <div class="waitrow"><span class="chip W">attend</span>Les deux ont besoin des livraisons du J5.</div></div>
+
+      <div class="day milestone"><div class="day-head"><input class="tick track" type="checkbox" data-key="d7"><span class="dnum">J7</span><span class="ddate">dim. 6 déc.</span><span class="chip C">protocol-v1 tagué · campagnes lancées</span></div>
+        <div class="lanes"><div class="lane full"><div class="who"><span class="chip AB">Les deux</span></div><b>Geler le protocole</b> : hypothèses, configs, graines, métriques et tests dans <code>PROTOCOL.md</code> ; tag git <code>protocol-v1</code>.</div></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip A">A</span></div>Lancer la <b>campagne de variation</b> (FPR 0,05 / 0,30) sur une deuxième machine ou sur Colab.</div><div class="lane"><div class="who"><span class="chip B">B</span></div>Lancer la <b>campagne principale</b> (80 entraînements, FPR 0,15).</div></div></div>
+    </div>
+  </details>
+
+  <details class="week" open>
+    <summary><span class="wk">Semaine 2</span> Exécuter, analyser, commencer à rédiger<span class="chev">▶</span></summary>
+    <div class="days">
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d8"><span class="dnum">J8</span><span class="ddate">lun. 7 déc.</span><span class="dcheck">✓ Aucun entraînement en échec</span></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip A">A</span></div>Surveiller la campagne de variation. Commencer le rapport : travaux connexes (à partir de la revue de littérature) et section environnement avec le tableau S/A/O/R.</div><div class="lane"><div class="who"><span class="chip B">B</span></div>Surveiller la campagne principale. Écrire <code>stats.py</code> (IC bootstrap, contrastes appariés, Holm, Wilcoxon, TOST) sur des données partielles ou synthétiques.</div></div></div>
+
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d9"><span class="dnum">J9</span><span class="ddate">mar. 8 déc.</span><span class="dcheck">✓ Premières figures sur données partielles</span></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip A">A</span></div>Section « lien avec le cours » : l'argument d'induction F<sub>S</sub>, le tableau de concordance VI/PI/PL, les valeurs exactes de l'oracle et des références.</div><div class="lane"><div class="who"><span class="chip B">B</span></div><code>plots.py</code> : courbes d'apprentissage avec bandes d'IC, tableau des scores finaux, graphique des effets.</div></div></div>
+
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d10"><span class="dnum">J10</span><span class="ddate">mer. 9 déc.</span><span class="dcheck">✓ Les 240 entraînements sont terminés</span></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip AB">Les deux</span></div><b>Journée tampon / relance.</b> En cas de bug : corriger, noter dans <code>DEVIATIONS.md</code>, relancer. Sinon, A commence le bonus (figure occupation vs dual du PL).</div><div class="lane"><div class="who"><span class="chip AB">Les deux</span></div>Même tampon. Sinon, B rédige la section algorithmes (DQN, Double, Dueling, PER avec les équations exactes).</div></div></div>
+
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d11"><span class="dnum">J11</span><span class="ddate">jeu. 10 déc.</span><span class="dcheck">✓ Tous les chiffres produits par des scripts</span></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip A">A</span></div>Analyse de la variation : interaction PER × FPR (H2), effets à chaque niveau de bruit.</div><div class="lane"><div class="who"><span class="chip B">B</span></div>Analyse principale : tableau final avec IC, 7 effets (H1, H3, H4), comparaison aux références.</div></div>
+        <div class="waitrow"><span class="chip W">attend</span>A utilise <code>stats.py</code> de B (prêt en J8–9).</div></div>
+
+      <div class="day milestone"><div class="day-head"><input class="tick track" type="checkbox" data-key="d12"><span class="dnum">J12</span><span class="ddate">ven. 11 déc.</span><span class="chip C">Résultats figés</span></div>
+        <div class="lanes"><div class="lane full"><div class="who"><span class="chip AB">Les deux</span></div><b>Réunion résultats (1 h)</b> : pour chaque hypothèse, ce que les données permettent d'affirmer et ce qu'elles ne permettent pas. Rédiger le résumé (5 lignes avec le chiffre clé).</div></div></div>
+
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d13"><span class="dnum">J13</span><span class="ddate">sam. 12 déc.</span><span class="dcheck">✓ Brouillon complet du rapport</span></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip A">A</span></div>Rapport : résultats de la variation ; une partie des limites.</div><div class="lane"><div class="who"><span class="chip B">B</span></div>Rapport : section protocole ; résultats principaux (chaque figure et tableau commenté).</div></div></div>
+
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d14"><span class="dnum">J14</span><span class="ddate">dim. 13 déc.</span><span class="dcheck">✓ Rapport v1 (≤ 20 pages)</span></div>
+        <div class="lanes"><div class="lane full"><div class="who"><span class="chip AB">Les deux</span></div>Discussion et conclusion. <b>Chacun relit les sections de l'autre</b> et les commente.</div></div></div>
+    </div>
+  </details>
+
+  <details class="week" open>
+    <summary><span class="wk">Semaine 3</span> Rapport, article, soutenance, reproductibilité<span class="chev">▶</span></summary>
+    <div class="days">
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d15"><span class="dnum">J15</span><span class="ddate">lun. 14 déc.</span><span class="dcheck">✓ Rapport v2</span></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip A">A</span></div>Finaliser le rapport : figures, références (vérifier chaque citation sur arXiv ou par DOI).</div><div class="lane"><div class="who"><span class="chip B">B</span></div>README : installation, une commande par expérience, comment reconstruire chaque figure à partir des CSV bruts.</div></div></div>
+
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d16"><span class="dnum">J16</span><span class="ddate">mar. 15 déc.</span><span class="dcheck">✓ Brouillon de l'article</span></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip A">A</span></div>Article (Springer, double colonne) : introduction, travaux connexes, environnement, lien avec le cours.</div><div class="lane"><div class="who"><span class="chip B">B</span></div>Article : méthode, protocole, résultats.</div></div></div>
+
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d17"><span class="dnum">J17</span><span class="ddate">mer. 16 déc.</span><span class="dcheck">✓ Article v1 · reproductibilité confirmée</span></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip AB">Les deux</span></div>Article : discussion, limites, conclusion ; ramener à 8–12 pages.</div><div class="lane"><div class="who"><span class="chip B">B</span></div><b>Test de relance à blanc</b> : cloner sur une machine neuve ou Colab, suivre le README, relancer 1 config, reconstruire les figures.</div></div></div>
+
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d18"><span class="dnum">J18</span><span class="ddate">jeu. 17 déc.</span><span class="dcheck">✓ Brouillon des diapositives</span></div>
+        <div class="lanes"><div class="lane"><div class="who"><span class="chip A">A</span></div>Diapositives : contexte, environnement, méthodes exactes.</div><div class="lane"><div class="who"><span class="chip B">B</span></div>Diapositives : variantes de DQN, protocole, résultats.</div></div></div>
+
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d19"><span class="dnum">J19</span><span class="ddate">ven. 18 déc.</span><span class="dcheck">✓ Les deux savent expliquer tout le code</span></div>
+        <div class="lanes"><div class="lane full"><div class="who"><span class="chip AB">Les deux</span></div><b>Revue croisée du code</b> : A explique le code de B à B, B explique le code de A à A (règle « chaque ligne »).</div></div></div>
+
+      <div class="day"><div class="day-head"><input class="tick track" type="checkbox" data-key="d20"><span class="dnum">J20</span><span class="ddate">sam. 19 déc.</span><span class="dcheck">✓ Présentation ≤ 10 min</span></div>
+        <div class="lanes"><div class="lane full"><div class="who"><span class="chip AB">Les deux</span></div>Deux répétitions chronométrées (10 + 5 min). Préparer les réponses aux questions probables (§12).</div></div></div>
+
+      <div class="day milestone"><div class="day-head"><input class="tick track" type="checkbox" data-key="d21"><span class="dnum">J21</span><span class="ddate">dim. 20 déc.</span><span class="chip C">Rendu</span></div>
+        <div class="lanes"><div class="lane full"><div class="who"><span class="chip AB">Les deux</span></div>Vérifications finales : liste des livrables (§11), archive des résultats bruts, <code>CONTRIBUTIONS.md</code> final. <b>Rendre.</b></div></div></div>
+    </div>
+  </details>
+</section>
+
+<!-- ================= 9 ================= -->
+<section id="handoffs">
+  <div class="sec-head"><span class="sec-num">9</span><h2>Passations et points d'attente</h2></div>
+  <div class="card">
+    <div class="hand">
+      <div class="hitem"><div class="when">J1 soir <span class="chip A">A</span> → <span class="chip B">B</span></div><div>Stub d'environnement (bons espaces, dynamique aléatoire)</div><div class="late">En cas de retard : B développe sur CartPole, pas de blocage.</div></div>
+      <div class="hitem"><div class="when">J5 après-midi <span class="chip B">B</span> → <span class="chip A">A</span></div><div><code>agent.policy_table()</code> et <code>q_values()</code></div><div class="late">En cas de retard : A teste d'abord l'évaluateur sur les politiques de référence.</div></div>
+      <div class="hitem crit"><div class="when">J5 soir <span class="chip A">A</span> → <span class="chip B">B</span> <span class="chip C">chemin critique</span></div><div>Environnement figé v1.0 + <code>evaluate_exact()</code></div><div class="late">En cas de retard : la campagne ne peut pas démarrer. Utiliser la matinée du J6, mais ne jamais sauter les tests.</div></div>
+      <div class="hitem"><div class="when">J6 <span class="chip AB">Les deux</span></div><div>Essais rapides validés + hyperparamètres communs</div><div class="late">En cas de retard : lancer au plus tard le J7 au matin.</div></div>
+      <div class="hitem crit"><div class="when">J7 <span class="chip AB">Les deux</span></div><div>Tag <code>protocol-v1</code></div><div class="late">Rien ne tourne sans ce tag.</div></div>
+      <div class="hitem"><div class="when">J8–9 <span class="chip B">B</span> → <span class="chip A">A</span></div><div><code>stats.py</code> et <code>plots.py</code></div><div class="late">En cas de retard : A rédige des sections de texte en attendant.</div></div>
+      <div class="hitem"><div class="when">J10 <span class="chip AB">Les deux</span></div><div>Les 240 entraînements terminés</div><div class="late">En cas de retard : garder les 80 entraînements principaux + FPR 0,30 seulement (la campagne principale est obligatoire et prioritaire).</div></div>
+      <div class="hitem"><div class="when">J14 <span class="chip AB">Les deux</span></div><div>Rapport v1</div><div class="late">L'article et les diapositives en dépendent : ne pas le laisser glisser.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 10 ================= -->
+<section id="tests">
+  <div class="sec-head"><span class="sec-num">10</span><h2>Liste de vérification</h2><span class="owner chip N">avant la campagne</span></div>
+  <div class="checklist">
+    <label class="citem"><input class="tick track" type="checkbox" data-key="t1"><div class="txt">Chaque ligne de P[a] somme à 1 ; l'état terminal est absorbant ; un hôte isolé n'infecte jamais et n'est jamais infecté<div class="guard">Protège contre : un environnement faux</div></div><span class="chip A">A</span></label>
+    <label class="citem"><input class="tick track" type="checkbox" data-key="t2"><div class="txt">Les fréquences de transition du simulateur correspondent au modèle explicite (test du χ² sur 10⁵ tirages)<div class="guard">Protège contre : un désaccord entre simulateur et modèle exact</div></div><span class="chip A">A</span></label>
+    <label class="citem"><input class="tick track" type="checkbox" data-key="t3"><div class="txt">VI = PI = PL (à 1e-6 près) ; exemples du cours reproduits<div class="guard">Protège contre : une référence exacte fausse</div></div><span class="chip A">A</span></label>
+    <label class="citem"><input class="tick track" type="checkbox" data-key="t4"><div class="txt">V<sup>α</sup>(f) exact dans l'IC Monte-Carlo pour chaque référence, avec des retours <b>actualisés</b> (biais de troncature à T = 100 : α<sup>100</sup> ≈ 0,6 %)<div class="guard">Protège contre : un évaluateur faux</div></div><span class="chip A">A</span></label>
+    <label class="citem"><input class="tick track" type="checkbox" data-key="t12"><div class="txt">La politique oracle utilise « isoler » dans au moins certains états (ex. isoler H4 pour protéger H5)<div class="guard">Protège contre : une action décorative (isoler puis restaurer coûte plus que restaurer directement)</div></div><span class="chip A">A</span></label>
+    <label class="citem"><input class="tick track" type="checkbox" data-key="t5"><div class="txt">Cible Double : argmax par le réseau <b>en ligne</b>, valeur par le réseau <b>cible</b><div class="guard">Erreur fréquente : même réseau pour choisir et évaluer l'action</div></div><span class="chip B">B</span></label>
+    <label class="citem"><input class="tick track" type="checkbox" data-key="t6"><div class="txt">Cible = r en fin réelle ; r + α·max Q(s′) en troncature<div class="guard">Erreur fréquente : confondre troncature et état terminal</div></div><span class="chip B">B</span></label>
+    <label class="citem"><input class="tick track" type="checkbox" data-key="t7"><div class="txt">Poids d'importance du PER appliqués à la perte ; β atteint 1 à la fin<div class="guard">Erreur fréquente : oublier les poids d'importance</div></div><span class="chip B">B</span></label>
+    <label class="citem"><input class="tick track" type="checkbox" data-key="t8"><div class="txt">L'évaluation utilise ε = 0 et un environnement d'évaluation séparé avec des graines séparées<div class="guard">Erreur fréquente : évaluer avec exploration ou sur l'environnement d'entraînement</div></div><span class="chip B">B</span></label>
+    <label class="citem"><input class="tick track" type="checkbox" data-key="t9"><div class="txt">Les 8 configs ne diffèrent que par les 3 options ; même budget de pas<div class="guard">Erreur fréquente : hyperparamètres ou budgets différents</div></div><span class="chip B">B</span></label>
+    <label class="citem"><input class="tick track" type="checkbox" data-key="t10"><div class="txt">Chaque option seule tourne et apprend (essais rapides)<div class="guard">Erreur fréquente : ne pas vérifier les composants un par un</div></div><span class="chip AB">Les deux</span></label>
+    <label class="citem"><input class="tick track" type="checkbox" data-key="t11"><div class="txt">Même graine → CSV identique (test de déterminisme)<div class="guard">Protège contre : des résultats non reproductibles</div></div><span class="chip B">B</span></label>
+  </div>
+</section>
+
+<!-- ================= 11 ================= -->
+<section id="deliv">
+  <div class="sec-head"><span class="sec-num">11</span><h2>Livrables et barème</h2></div>
+  <div class="score">
+    <div><b>5</b><span>Protocole expérimental</span></div>
+    <div><b>5</b><span>Analyse et rigueur statistique</span></div>
+    <div><b>4</b><span>Implémentation et reproductibilité</span></div>
+    <div><b>3</b><span>Rapport</span></div>
+    <div><b>3</b><span>Soutenance</span></div>
+  </div>
+  <div class="grid g3">
+    <div class="card deliv"><span class="due">Pour J3 · <span class="chip AB">Les deux</span></span><h3>Note de cadrage</h3><span class="small muted">1 page : question, variation, protocole, répartition des tâches</span><span class="pts">→ Protocole (5)</span></div>
+    <div class="card deliv"><span class="due">Pour J17 · <span class="chip B">B</span> + A</span><h3>Code</h3><span class="small muted">Dépôt + README + graines fixées + tests, tout se relance</span><span class="pts">→ Reproductibilité (4)</span></div>
+    <div class="card deliv"><span class="due">Pour J10 · <span class="chip B">B</span></span><h3>Résultats bruts</h3><span class="small muted">Un CSV par entraînement, pas seulement les figures</span><span class="pts">→ Reproductibilité (4)</span></div>
+    <div class="card deliv"><span class="due">Pour J15 · <span class="chip AB">Les deux</span></span><h3>Rapport ≤ 20 pages</h3><span class="small muted">Structure conseillée par l'enseignant</span><span class="pts">→ Rapport (3) + Analyse (5)</span></div>
+    <div class="card deliv"><span class="due">Pour J17 · <span class="chip AB">Les deux</span></span><h3>Article 8–12 pages</h3><span class="small muted">Format Springer, double colonne</span><span class="pts">→ Rapport (3)</span></div>
+    <div class="card deliv"><span class="due">Répétée J20 · <span class="chip AB">Les deux</span></span><h3>Soutenance 10 + 5 min</h3><span class="small muted">Les deux membres parlent ; plus un <code>CONTRIBUTIONS.md</code> quotidien</span><span class="pts">→ Soutenance (3) + ajustement individuel</span></div>
+  </div>
+
+  <div class="card scroll" style="margin-top:14px">
+    <h3>Plan du rapport (structure conseillée par l'enseignant)</h3>
+    <table class="tbl">
+      <tr><th>Section</th><th>Rédacteur</th><th>Contenu</th></tr>
+      <tr><td>Résumé (5 lignes, avec le chiffre clé)</td><td><span class="chip AB">Les deux</span></td><td>Meilleure config vs DQN vs heuristique, S ± IC ; le principal résultat, nul ou positif</td></tr>
+      <tr><td>1. Contexte et question (+ travaux connexes)</td><td><span class="chip A">A</span></td><td>RL pour la cyberdéfense, améliorations de DQN, lacune, hypothèses H1–H4</td></tr>
+      <tr><td>2. Environnement et algorithmes</td><td><span class="chip A">A</span> <span class="chip B">B</span></td><td>Tableau S/A/O/R justifié ; VI/PI/PL ; stratégie induite F<sub>S</sub> ; équations de DQN, Double, Dueling, PER</td></tr>
+      <tr><td>3. Protocole expérimental</td><td><span class="chip B">B</span></td><td>Plan 2³, graines, hyperparamètres communs, évaluation, métriques, statistiques, pré-enregistrement</td></tr>
+      <tr><td>4. Résultats (chaque figure et tableau commenté)</td><td><span class="chip B">B</span> <span class="chip A">A</span></td><td>Courbes d'apprentissage, tableau final, effets, références, balayage du bruit, surestimation</td></tr>
+      <tr><td>5. Discussion</td><td><span class="chip AB">Les deux</span></td><td>Lien avec Rainbow, Revisiting Rainbow et la littérature sur le PER sous bruit</td></tr>
+      <tr><td>6. Limites</td><td><span class="chip AB">Les deux</span></td><td>Petit environnement, agent sans mémoire, un seul jeu d'hyperparamètres, 10 graines (puissance), attaquant simulé</td></tr>
+      <tr><td>7. Conclusion · Références</td><td><span class="chip AB">Les deux</span></td><td>Ce que l'on peut affirmer et ce que l'on ne peut pas</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ================= 12 ================= -->
+<section id="risks">
+  <div class="sec-head"><span class="sec-num">12</span><h2>Risques et solutions de repli</h2></div>
+  <div class="card scroll">
+    <table class="tbl">
+      <tr><th>Risque</th><th>Signal d'alerte</th><th>Repli</th></tr>
+      <tr><td>Environnement trop facile (tout ≈ oracle) ou trop difficile (≈ aléatoire)</td><td>J5 : S des heuristiques hors de 0,3–0,6</td><td>Ajuster p<sub>inf</sub> / les coûts <b>avant</b> le gel, jamais après</td></tr>
+      <tr><td>L'action « isoler » n'est jamais utile</td><td>J5 : l'oracle n'isole dans aucun état</td><td>Avant le gel : rendre la restauration plus coûteuse ou plus lente, pour qu'isoler serve de confinement</td></tr>
+      <tr><td>Entraînements trop lents (le PER est le plus lent)</td><td>Essai rapide &gt; 15 min pour 150k pas</td><td>Un processus par cœur + Colab ; si besoin 100k pas pour <b>toutes</b> les configs</td></tr>
+      <tr><td>Bug découvert après la campagne</td><td>Courbes anormales en J8–9</td><td>Tampon du J10 : corriger, noter dans <code>DEVIATIONS.md</code>, relancer</td></tr>
+      <tr><td>Pas assez de temps pour 240 entraînements</td><td>Avancement en J9 &lt; 50 %</td><td>80 entraînements principaux + FPR 0,30 seulement (2 niveaux testent encore H2)</td></tr>
+      <tr><td>Aucun effet significatif</td><td>J11</td><td>Résultat valable : IC, équivalence TOST, limites de puissance ; la surestimation exacte montre quand même des différences de mécanisme</td></tr>
+      <tr><td>Surcharge de rédaction en semaine 3</td><td>Brouillon du rapport pas prêt en J13</td><td>L'article réutilise le texte et les figures du rapport ; les diapositives réutilisent les figures de l'article</td></tr>
+    </table>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Questions probables en soutenance (à préparer à deux)</h3>
+    <div class="grid g2 small">
+      <div>• Pourquoi 10 graines, et quelle taille d'effet pouvez-vous détecter ?</div>
+      <div>• Comment avez-vous choisi les hyperparamètres communs ? Cela peut-il favoriser une variante ?</div>
+      <div>• Pourquoi la politique fondée sur les alertes est-elle une stratégie stationnaire du cours ? Et si l'agent avait une mémoire ?</div>
+      <div>• Pourquoi l'oracle est-il une borne supérieure, et pas le meilleur résultat atteignable avec les seules alertes ?</div>
+      <div>• Montrez la cible de Double DQN dans votre code. Où les poids d'importance entrent-ils dans la perte ?</div>
+      <div>• Comment traitez-vous la troncature par rapport à l'état terminal ?</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 13 ================= -->
+<section id="rules">
+  <div class="sec-head"><span class="sec-num">13</span><h2>Règles d'équipe</h2></div>
+  <div class="grid g2">
+    <div class="card rule"><span class="ic">1</span><div><b>Défensif et simulé uniquement.</b><div class="small muted">Modèle de propagation abstrait ; aucun réseau réel, aucun outil d'attaque.</div></div></div>
+    <div class="card rule"><span class="ic">2</span><div><b>Aucune modification après avoir vu les résultats.</b><div class="small muted">Tout ce qui est dans <code>protocol-v1</code> est définitif ; les écarts vont dans <code>DEVIATIONS.md</code> et sont signalés.</div></div></div>
+    <div class="card rule"><span class="ic">3</span><div><b>Chaque chiffre vient d'un script.</b><div class="small muted">Qui lit les CSV bruts ; aucun chiffre recopié à la main.</div></div></div>
+    <div class="card rule"><span class="ic">4</span><div><b>Notation du cours partout.</b><div class="small muted">E, A, P, R, P<sub>iaj</sub>, r<sub>ia</sub>, f, P(f), R(f), V<sup>α</sup>(f), α pour l'actualisation.</div></div></div>
+    <div class="card rule"><span class="ic">5</span><div><b>Commit à son nom, chaque jour.</b><div class="small muted">Plus une ligne dans <code>CONTRIBUTIONS.md</code>.</div></div></div>
+    <div class="card rule"><span class="ic">6</span><div><b>Point quotidien de 15 minutes.</b><div class="small muted">Ce que j'ai fini · ce qui me bloque · ce que je livre ensuite.</div></div></div>
+    <div class="card rule"><span class="ic">7</span><div><b>Citations vérifiées.</b><div class="small muted">arXiv ou DOI vérifié avant toute entrée dans le rapport. Encore à vérifier : Nagarajan 2025, Bates et al. 2026, auteurs de Zhu et al. 2024 et de Shen et al. 2024. Toute source consultée est citée, y compris l'usage d'un assistant IA.</div></div></div>
+  </div>
+</section>
+
+<footer>Sources : <code>Mini_Projet_RL.pdf</code> (énoncé), <code>Cours RL M2 AIDC.pdf</code> (cours), revue de littérature du groupe. Les valeurs de l'environnement sont des propositions initiales jusqu'à la calibration et au gel du J5.</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  var KEY = "rltp-plan-progress";
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+  var boxes = Array.prototype.slice.call(document.querySelectorAll("input.track"));
+
+  function update(){
+    var done = boxes.filter(function(b){ return b.checked; }).length;
+    var pct = boxes.length ? Math.round(done * 100 / boxes.length) : 0;
+    document.getElementById("barSide").style.width = pct + "%";
+    document.getElementById("progSide").textContent = done + " sur " + boxes.length + " terminé" + (done > 1 ? "s" : "");
+    document.getElementById("progHero").textContent = pct + " %";
+    boxes.forEach(function(b){
+      var host = b.closest(".day") || b.closest(".citem");
+      if (host) host.classList.toggle("done", b.checked);
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked = !!saved[b.dataset.key];
+    b.addEventListener("change", function(){
+      saved[b.dataset.key] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      update();
+    });
+  });
+  document.getElementById("resetBtn").addEventListener("click", function(ev){
+    ev.preventDefault();
+    if (!confirm("Effacer toutes les coches ?")) return;
+    saved = {}; boxes.forEach(function(b){ b.checked = false; });
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    update();
+  });
+  update();
+
+  var links = Array.prototype.slice.call(document.querySelectorAll("#toc a"));
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute("href").slice(1)] = a; });
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){
+          links.forEach(function(l){ l.classList.remove("active"); });
+          var a = map[e.target.id]; if (a) a.classList.add("active");
+        }
+      });
+    }, {rootMargin:"-20% 0px -70% 0px"});
+    document.querySelectorAll("main section").forEach(function(s){ io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
