@@ -8,6 +8,7 @@ plus <run>_config.json : configuration complète et version du code (commit git)
 import csv
 import json
 import math
+import platform
 import subprocess
 from pathlib import Path
 
@@ -30,6 +31,13 @@ def git_commit() -> str:
         return out.stdout.strip() or "inconnu"
     except Exception:
         return "inconnu"
+
+
+def versions() -> dict:
+    """Versions des bibliothèques qui influencent les nombres (les deux machines doivent concorder)."""
+    import numpy
+    import torch
+    return {"python": platform.python_version(), "torch": torch.__version__, "numpy": numpy.__version__}
 
 
 class _CsvFile:
@@ -59,7 +67,8 @@ class RunLogger:
         self.id = run_id(cfg)
         self.dir = Path(out_dir)
         self.dir.mkdir(parents=True, exist_ok=True)
-        meta = {"run_id": self.id, "git_commit": git_commit(), "config": cfg.to_dict()}
+        meta = {"run_id": self.id, "git_commit": git_commit(), "versions": versions(),
+                "config": cfg.to_dict()}
         (self.dir / f"{self.id}_config.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
         self.eval = _CsvFile(self.dir / f"{self.id}_eval.csv", EVAL_COLUMNS)
         self.episodes = _CsvFile(self.dir / f"{self.id}_episodes.csv", EPISODE_COLUMNS)
