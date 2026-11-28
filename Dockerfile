@@ -4,7 +4,12 @@
 # Le code est monté dans /work : l'image ne contient que les dépendances.
 FROM python:3.11-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
+# Un seul thread BLAS/OpenMP par processus : l'évaluation exacte passe de ~7 s à ~0,1 s
+# (pas de sur-souscription des cœurs) et les entraînements tournent en parallèle, un par cœur.
+ENV OPENBLAS_NUM_THREADS=1 \
+    OMP_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
