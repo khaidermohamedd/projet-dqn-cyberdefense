@@ -3,7 +3,8 @@
     python -m analysis.summary results/raw/smoke
     python -m analysis.summary results/raw/pilot --by-dir     # un groupe par réglage du pilote
 
-Pour chaque groupe : nombre de runs, S final moyen (± écart-type), aire sous la courbe de S
+Pour chaque groupe : nombre de runs, S final moyen (moyenne des 5 dernières évaluations,
+± écart-type entre graines), aire sous la courbe de S
 (moyenne de S sur les points d'évaluation, sans le point de départ), surestimation finale,
 retour Monte-Carlo actualisé, part d'épisodes avec la base compromise.
 """
@@ -20,12 +21,16 @@ def load_eval(path: Path):
         return list(csv.DictReader(f))
 
 
+LAST_K = 5      # S final = moyenne des 5 dernières évaluations (125k-150k pas), cf. PROTOCOL.md §6
+
+
 def run_metrics(rows) -> dict:
     steps = np.array([int(r["step"]) for r in rows])
     S = np.array([float(r["S_exact"]) for r in rows])
     last = rows[-1]
     num = lambda k: float(last[k]) if last.get(k, "") != "" else np.nan
-    return {"final_S": S[-1], "auc_S": S[steps > 0].mean(), "overest": num("overest"),
+    return {"final_S": S[-LAST_K:].mean(), "last_S": S[-1], "auc_S": S[steps > 0].mean(),
+            "overest": num("overest"),
             "mc_return": num("mc_return"), "db_rate": num("db_compromised_rate"),
             "isolated": num("mean_isolated"), "steps": int(steps[-1])}
 
