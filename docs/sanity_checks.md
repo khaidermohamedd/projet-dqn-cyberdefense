@@ -1,7 +1,7 @@
 # Vérifications avant les campagnes
 
 ## 1. Tests automatiques
-`python -m pytest -q` : environnement et méthodes exactes (26 tests), agent (24 tests), boucle
+`python -m pytest -q` : environnement et méthodes exactes (26 tests), agent (23 tests), boucle
 d'entraînement et grilles d'expériences (11 tests).
 
 Test le plus parlant pour l'agent : **convergence vers Q\*** sur le PDM du TD2 (Ex. 2, α = 1/2). Avec des
