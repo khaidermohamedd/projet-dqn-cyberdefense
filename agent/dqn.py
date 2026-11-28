@@ -12,7 +12,7 @@ import torch
 import torch.nn.functional as F
 
 from .networks import build_q_network
-from .replay import UniformReplay
+from .replay import make_replay
 
 
 def linear_epsilon(step: int, cfg) -> float:
@@ -52,7 +52,7 @@ class DQNAgent:
         self.target = build_q_network(obs_dim, n_actions, cfg.hidden, cfg.dueling)
         self.sync_target()
         self.optim = torch.optim.Adam(self.online.parameters(), lr=cfg.eta)
-        self.replay = UniformReplay(cfg.buffer_size, obs_dim, seed=replay_seed)
+        self.replay = make_replay(cfg, obs_dim, seed=replay_seed)   # uniforme ou priorisé
         self.rng = np.random.default_rng(seed)      # tirages epsilon-greedy
         self.updates = 0
 

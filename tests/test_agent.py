@@ -221,3 +221,16 @@ def test_beta_recuit_jusqu_a_1():
     assert beta_schedule(0, c) == pytest.approx(0.4)
     assert beta_schedule(500, c) == pytest.approx(0.7)
     assert beta_schedule(1000, c) == pytest.approx(1.0)
+
+
+def test_agent_per_branche_et_met_a_jour_les_priorites():
+    """Avec per=True : mémoire priorisée, et chaque mise à jour réécrit les priorités du lot."""
+    agent = DQNAgent(10, 16, DQNConfig(per=True, batch_size=16), seed=0)
+    assert isinstance(agent.replay, PrioritizedReplay)
+    assert not isinstance(DQNAgent(10, 16, DQNConfig(), seed=0).replay, PrioritizedReplay)
+    rng = np.random.default_rng(0)
+    for _ in range(64):
+        agent.replay.add(rng.random(10), int(rng.integers(16)), float(rng.normal()), rng.random(10), False)
+    assert np.allclose(agent.replay.tree.get(np.arange(64)), 1.0)       # toutes à la priorité max
+    agent.update(beta=0.5)
+    assert not np.allclose(agent.replay.tree.get(np.arange(64)), 1.0)   # priorités = |delta|^omega
