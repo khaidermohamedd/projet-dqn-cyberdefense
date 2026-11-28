@@ -45,7 +45,11 @@ remplace `configs/base.json` avant le tag.
 ## 6. Évaluation et métriques
 - Tous les 5 000 pas (et au pas 0) : politique gloutonne (ε = 0) évaluée **exactement** :
   f = O·Π ∈ F_S, V^α(f) = (I − αP(f))⁻¹R(f), J = μᵀV^α(f).
-- **Métrique principale : S final** = (J − J_aléatoire)/(J_oracle − J_aléatoire) au dernier pas.
+- **Métrique principale : S final** = moyenne de S = (J − J_aléatoire)/(J_oracle − J_aléatoire) sur les
+  **5 dernières évaluations** (pas 130k à 150k). Choix fait après le smoke test (1 graine, 30k pas, avant toute
+  campagne) : le S d'un seul point oscille fortement d'une évaluation à l'autre (ex. 0,415 au dernier point
+  contre 0,534 en moyenne pour `double`), ce qui ajouterait du bruit sans rapport avec les configurations.
+  La moyenne des k derniers points est la pratique recommandée par Machado et al. (2018).
 - Secondaires : aire sous la courbe de S (moyenne des points d'évaluation hors pas 0), surestimation exacte
   E_{i∼d(f)}[E_o max_a Q(o,a) − V^α_i(f)], retour Monte-Carlo actualisé (100 épisodes gloutons, environnement
   séparé, graines 10 000–10 099), taux d'épisodes avec la base compromise, nombre moyen d'hôtes isolés.
