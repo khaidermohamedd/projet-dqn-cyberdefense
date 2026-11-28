@@ -9,6 +9,38 @@ avec les méthodes du cours.
 pip install -r requirements.txt
 ```
 
+Ou avec Docker (Python 3.11 + PyTorch CPU, tout se relance à l'identique) :
+
+```
+docker build -t dqn-cyber .
+docker run --rm -v "${PWD}:/work" dqn-cyber python -m pytest -q
+docker run --rm -v "${PWD}:/work" dqn-cyber python run_campaign.py main
+```
+
+## Agent DQN et expériences
+
+| Commande | Rôle |
+|---|---|
+| `python -m pytest -q tests/test_agent.py tests/test_train.py` | tests de l'agent et de la boucle d'entraînement |
+| `python train.py --double --per --fpr 0.15 --seed 3` | un entraînement (options `--double`, `--dueling`, `--per`) |
+| `python run_campaign.py smoke` | les 8 configurations, 1 graine, 30k pas (vérification) |
+| `python run_campaign.py pilot` | pilote des hyperparamètres (DQN de base, graines 900–902) |
+| `python run_campaign.py main` | campagne principale : 8 configs × 10 graines, FPR 0,15 |
+| `python run_campaign.py variation` | variation : 8 configs × 10 graines, FPR 0,05 et 0,30 |
+| `python -m analysis.summary results/raw/main` | résumé des résultats bruts d'une campagne |
+| `python scripts/sanity_cartpole.py` | contrôle : le DQN de base apprend CartPole |
+
+| Fichier | Contenu |
+|---|---|
+| `agent/config.py`, `configs/base.json` | hyperparamètres communs aux 8 configurations + options `double`, `dueling`, `per` |
+| `agent/networks.py` | réseau Q (MLP) et architecture Dueling |
+| `agent/replay.py` | mémoire de rejeu uniforme et priorisée (sum-tree, poids d'importance) |
+| `agent/dqn.py` | agent DQN : réseau cible, ε-greedy, cible Double DQN, perte de Huber pondérée |
+| `agent/seeding.py` | graines séparées (environnement, agent, mémoire) et graines d'évaluation fixes |
+| `agent/logger.py` | résultats bruts : `results/raw/<campagne>/<run>_eval.csv`, `_episodes.csv`, `_config.json` |
+| `train.py`, `run_campaign.py` | un entraînement ; une campagne en parallèle avec reprise |
+| `PROTOCOL.md` | protocole pré-enregistré (figé au tag `protocol-v1`) |
+
 ## Commandes
 
 | Commande | Rôle |
