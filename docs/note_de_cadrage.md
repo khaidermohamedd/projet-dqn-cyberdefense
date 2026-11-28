@@ -1,6 +1,6 @@
 # Note de cadrage — Améliorations de DQN pour la cyberdéfense
 
-**Équipe :** Hatim ELAALGI · [nom du binôme] — **Date :** 30/11/2026
+**Équipe :** Hatim ELAALGI · KHAIDER Mohamed — **Date :** 30/11/2026
 
 ## 1. Question de recherche
 Parmi les trois améliorations de DQN — Double DQN, architecture Dueling, replay priorisé (PER) — lesquelles
@@ -35,7 +35,7 @@ Un résultat nul ou négatif sera présenté comme tel.
 | Garde-fous | protocole figé (tag git `protocol-v1`) avant les campagnes ; tout écart noté dans `DEVIATIONS.md` ; tests automatiques de chaque composant ; graines fixées et résultats bruts (CSV) versionnés ; environnement Docker |
 
 ## 4. Répartition des tâches
-| | Hatim ELAALGI | [nom du binôme] |
+| | Hatim ELAALGI | KHAIDER Mohamed |
 |---|---|---|
 | Code | agent DQN et ses 3 options, mémoire priorisée, boucle d'entraînement, campagnes, analyse statistique | environnement, modèle exact, itération valeurs/politiques, PL, évaluateur exact, références |
 | Expériences | campagne principale (FPR 0,15) | campagne de variation (FPR 0,05 et 0,30) |
