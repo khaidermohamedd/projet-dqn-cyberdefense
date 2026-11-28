@@ -151,3 +151,73 @@ def test_agent_double_utilise_les_deux_reseaux():
     with torch.no_grad():
         torch.testing.assert_close(agent.compute_target(batch),
                                    agent.cfg.alpha * agent.target(x).max(1).values)
+
+
+# ---------------------------------------------------------------- Replay priorisé (Schaul et al. 2016)
+from agent.replay import SumTree, PrioritizedReplay, beta_schedule   # noqa: E402
+
+
+def test_sumtree_sommes_et_recherche():
+    t = SumTree(5)                                   # 8 feuilles (puissance de 2)
+    t.set([0, 1, 2, 3, 4], [1.0, 2.0, 3.0, 4.0, 0.0])
+    assert t.total == 10.0
+    # [0,1) -> 0 ; [1,3) -> 1 ; [3,6) -> 2 ; [6,10) -> 3 ; la feuille 4 (priorité 0) jamais
+    assert t.find([0.0, 0.99, 1.0, 2.99, 3.0, 5.99, 6.0, 9.99]).tolist() == [0, 0, 1, 1, 2, 2, 3, 3]
+    t.set([1], [6.0])
+    assert t.total == 14.0 and t.get([1]).tolist() == [6.0]
+
+
+def _per_buffer(priorities, omega=1.0):
+    buf = PrioritizedReplay(len(priorities), 2, omega=omega, eps=0.0, seed=0)
+    for k in range(len(priorities)):
+        buf.add(np.zeros(2), k, 0.0, np.zeros(2), False)
+    buf.update_priorities(np.arange(len(priorities)), np.array(priorities, float))
+    return buf
+
+
+def test_per_frequences_proportionnelles_aux_priorites():
+    """t7 : P(i) = p_i / somme p ; test du χ² sur 40 000 tirages."""
+    from scipy.stats import chisquare
+    pr = np.array([1.0, 2.0, 3.0, 4.0, 10.0])
+    buf = _per_buffer(pr)
+    counts = np.zeros(5)
+    for _ in range(500):
+        np.add.at(counts, buf.sample(80, beta=1.0)["idx"], 1)
+    assert chisquare(counts, counts.sum() * pr / pr.sum()).pvalue > 1e-3
+
+
+def test_per_poids_importance():
+    """t7 : w_i = (N P(i))^-beta / max w : poids <= 1, max = 1, plus faibles pour les priorités fortes."""
+    pr = np.array([1.0, 2.0, 3.0, 4.0, 10.0])
+    buf = _per_buffer(pr)
+    b = buf.sample(64, beta=1.0)
+    w, P = b["weights"], pr[b["idx"]] / pr.sum()
+    assert (w <= 1.0 + 1e-6).all() and abs(w.max() - 1.0) < 1e-6
+    expected = (5 * P) ** -1.0
+    np.testing.assert_allclose(w, expected / expected.max(), rtol=1e-5)
+    assert (buf.sample(64, beta=0.0)["weights"] == 1.0).all()        # beta = 0 : pas de correction
+
+
+def test_per_exposant_omega():
+    """p_i = (|delta| + eps)^omega ; omega = 0 -> toutes les priorités égales (uniforme)."""
+    buf = _per_buffer([1.0, 4.0], omega=0.5)
+    np.testing.assert_allclose(buf.tree.get([0, 1]), [1.0, 2.0])
+    buf0 = _per_buffer([1.0, 4.0], omega=0.0)
+    np.testing.assert_allclose(buf0.tree.get([0, 1]), [1.0, 1.0])
+
+
+def test_per_nouvelle_transition_priorite_max():
+    """Une transition neuve reçoit la plus grande priorité vue : elle sera rejouée au moins une fois."""
+    buf = PrioritizedReplay(3, 2, omega=1.0, eps=0.0, seed=0)
+    for k in range(2):
+        buf.add(np.zeros(2), k, 0.0, np.zeros(2), False)
+    buf.update_priorities(np.array([0, 1]), np.array([1.0, 9.0]))
+    i = buf.add(np.zeros(2), 2, 0.0, np.zeros(2), False)
+    assert buf.tree.get([i]).tolist() == [9.0]
+
+
+def test_beta_recuit_jusqu_a_1():
+    c = DQNConfig(beta0=0.4, total_steps=1000)
+    assert beta_schedule(0, c) == pytest.approx(0.4)
+    assert beta_schedule(500, c) == pytest.approx(0.7)
+    assert beta_schedule(1000, c) == pytest.approx(1.0)
