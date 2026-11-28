@@ -1,0 +1,9 @@
+{
+  "_comment": "Pilote du Jour 6 : DQN de base uniquement, graines 900-902 (jamais réutilisées). Le réglage retenu (meilleur S final moyen) devient configs/base.json pour les 8 configurations.",
+  "settings": [
+    {"id": "eta5e-4_tu1000", "overrides": {"eta": 0.0005, "target_update": 1000}},
+    {"id": "eta1e-3_tu1000", "overrides": {"eta": 0.001, "target_update": 1000}},
+    {"id": "eta2.5e-4_tu1000", "overrides": {"eta": 0.00025, "target_update": 1000}},
+    {"id": "eta5e-4_tu500", "overrides": {"eta": 0.0005, "target_update": 500}}
+  ]
+}
