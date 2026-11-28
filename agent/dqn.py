@@ -21,9 +21,21 @@ def linear_epsilon(step: int, cfg) -> float:
     return cfg.eps_start + frac * (cfg.eps_end - cfg.eps_start)
 
 
-def td_target(rewards, dones, q_next_target, alpha):
-    """y = r + alpha (1 - d) max_a' Q_cible(x', a')   (tenseurs de taille [B], [B], [B, |A|])."""
-    return rewards + alpha * (1.0 - dones) * q_next_target.max(dim=1).values
+def td_target(rewards, dones, q_next_target, alpha, q_next_online=None):
+    """Cible TD (tenseurs [B], [B], [B, |A|]).
+
+    DQN         : y = r + alpha (1 - d) max_a' Q_cible(x', a')
+    Double DQN  : a* = argmax_a' Q_en_ligne(x', a')       (le réseau EN LIGNE choisit)
+                  y = r + alpha (1 - d) Q_cible(x', a*)    (le réseau CIBLE évalue)
+    (van Hasselt, Guez & Silver 2016). Découpler le choix et l'évaluation réduit le
+    biais de surestimation dû au max sur des estimations bruitées.
+    """
+    if q_next_online is None:
+        q_next = q_next_target.max(dim=1).values
+    else:
+        a_star = q_next_online.argmax(dim=1, keepdim=True)
+        q_next = q_next_target.gather(1, a_star).squeeze(1)
+    return rewards + alpha * (1.0 - dones) * q_next
 
 
 def weighted_huber(q_sa, y, weights):
@@ -68,8 +80,10 @@ class DQNAgent:
         r = torch.as_tensor(batch["rewards"])
         d = torch.as_tensor(batch["dones"])
         with torch.no_grad():
-            q_next_target = self.target(torch.as_tensor(batch["next_obs"]))
-            return td_target(r, d, q_next_target, self.cfg.alpha)
+            x_next = torch.as_tensor(batch["next_obs"])
+            q_next_target = self.target(x_next)
+            q_next_online = self.online(x_next) if self.cfg.double else None
+            return td_target(r, d, q_next_target, self.cfg.alpha, q_next_online)
 
     def update(self, beta: float = 1.0) -> dict:
         """Une descente de gradient sur un lot tiré de la mémoire de rejeu."""

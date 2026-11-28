@@ -121,3 +121,33 @@ def test_dueling_meme_capacite():
     base = build_q_network(10, 16, (128, 128), dueling=False)
     duel = build_q_network(10, 16, (128, 128), dueling=True)
     assert count(duel) - count(base) == 128 + 1
+
+
+# ---------------------------------------------------------------- Double DQN (van Hasselt et al. 2016)
+def test_cible_double_calcul_a_la_main():
+    """t5 : a* = argmax du réseau EN LIGNE, valeur lue dans le réseau CIBLE."""
+    r, d = torch.tensor([0.0]), torch.tensor([0.0])
+    q_online = torch.tensor([[1.0, 9.0, 3.0]])     # le réseau en ligne choisit a* = 1
+    q_target = torch.tensor([[7.0, 2.0, 5.0]])     # le réseau cible vaut 2 pour a* = 1
+    assert td_target(r, d, q_target, 0.5, q_online).item() == 0.5 * 2.0   # Double : 1.0
+    assert td_target(r, d, q_target, 0.5).item() == 0.5 * 7.0             # DQN : max cible = 3.5
+
+
+def test_agent_double_utilise_les_deux_reseaux():
+    """L'agent avec double=True doit lire l'argmax dans le réseau en ligne, pas dans le cible."""
+    agent = DQNAgent(10, 16, DQNConfig(double=True), seed=0)
+    for p in agent.target.parameters():               # rend le réseau cible différent
+        torch.nn.init.normal_(p)
+    rng = np.random.default_rng(1)
+    batch = {"next_obs": rng.random((6, 10)).astype(np.float32),
+             "rewards": np.zeros(6, np.float32), "dones": np.zeros(6, np.float32)}
+    y = agent.compute_target(batch)
+    x = torch.as_tensor(batch["next_obs"])
+    with torch.no_grad():
+        a_star = agent.online(x).argmax(1, keepdim=True)
+        expected = agent.cfg.alpha * agent.target(x).gather(1, a_star).squeeze(1)
+    torch.testing.assert_close(y, expected)
+    agent.cfg = agent.cfg.with_(double=False)          # sans double : max du réseau cible
+    with torch.no_grad():
+        torch.testing.assert_close(agent.compute_target(batch),
+                                   agent.cfg.alpha * agent.target(x).max(1).values)
