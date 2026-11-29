@@ -1,0 +1,42 @@
+{
+  "run_id": "base_fpr0.15_s6",
+  "config": {
+    "double": false,
+    "dueling": false,
+    "per": false,
+    "fpr": 0.15,
+    "tpr": 0.9,
+    "hidden": [
+      128,
+      128
+    ],
+    "eta": 0.00025,
+    "batch_size": 64,
+    "grad_clip": 10.0,
+    "alpha": 0.95,
+    "buffer_size": 50000,
+    "learning_starts": 1000,
+    "train_freq": 1,
+    "target_update": 1000,
+    "eps_start": 1.0,
+    "eps_end": 0.05,
+    "eps_decay_steps": 50000,
+    "omega": 0.6,
+    "beta0": 0.4,
+    "per_eps": 1e-06,
+    "total_steps": 150000,
+    "eval_every": 5000,
+    "mc_episodes": 100,
+    "seed": 6,
+    "name": "base"
+  },
+  "final_S": 0.5950267023082675,
+  "final_J": -16.462994953071288,
+  "final_overest": 6.109590829349372,
+  "mc_return": -16.046126002426618,
+  "mc_return_undiscounted": -68.284,
+  "db_compromised_rate": 0.63,
+  "mean_isolated": 0.0,
+  "episodes": 2115,
+  "wall_time": 860.9
+}
