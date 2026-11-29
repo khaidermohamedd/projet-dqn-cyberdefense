@@ -1,0 +1,42 @@
+{
+  "run_id": "dueling_fpr0.15_s4",
+  "config": {
+    "double": false,
+    "dueling": true,
+    "per": false,
+    "fpr": 0.15,
+    "tpr": 0.9,
+    "hidden": [
+      128,
+      128
+    ],
+    "eta": 0.00025,
+    "batch_size": 64,
+    "grad_clip": 10.0,
+    "alpha": 0.95,
+    "buffer_size": 50000,
+    "learning_starts": 1000,
+    "train_freq": 1,
+    "target_update": 1000,
+    "eps_start": 1.0,
+    "eps_end": 0.05,
+    "eps_decay_steps": 50000,
+    "omega": 0.6,
+    "beta0": 0.4,
+    "per_eps": 1e-06,
+    "total_steps": 150000,
+    "eval_every": 5000,
+    "mc_episodes": 100,
+    "seed": 4,
+    "name": "dueling"
+  },
+  "final_S": 0.5682966492942972,
+  "final_J": -17.40426662926673,
+  "final_overest": 6.697896287006042,
+  "mc_return": -17.392642446460272,
+  "mc_return_undiscounted": -68.07600000000001,
+  "db_compromised_rate": 0.77,
+  "mean_isolated": 0.0,
+  "episodes": 2154,
+  "wall_time": 937.3
+}

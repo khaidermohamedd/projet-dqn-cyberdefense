@@ -1,0 +1,42 @@
+{
+  "run_id": "double_fpr0.15_s8",
+  "config": {
+    "double": true,
+    "dueling": false,
+    "per": false,
+    "fpr": 0.15,
+    "tpr": 0.9,
+    "hidden": [
+      128,
+      128
+    ],
+    "eta": 0.00025,
+    "batch_size": 64,
+    "grad_clip": 10.0,
+    "alpha": 0.95,
+    "buffer_size": 50000,
+    "learning_starts": 1000,
+    "train_freq": 1,
+    "target_update": 1000,
+    "eps_start": 1.0,
+    "eps_end": 0.05,
+    "eps_decay_steps": 50000,
+    "omega": 0.6,
+    "beta0": 0.4,
+    "per_eps": 1e-06,
+    "total_steps": 150000,
+    "eval_every": 5000,
+    "mc_episodes": 100,
+    "seed": 8,
+    "name": "double"
+  },
+  "final_S": 0.6074286415763822,
+  "final_J": -16.02627325420779,
+  "final_overest": 4.778807433621517,
+  "mc_return": -15.745915622877275,
+  "mc_return_undiscounted": -70.299,
+  "db_compromised_rate": 0.57,
+  "mean_isolated": 0.029056500409153144,
+  "episodes": 2059,
+  "wall_time": 906.5
+}
