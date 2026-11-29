@@ -62,12 +62,16 @@ l'écart de valeur entre actions.
 
 **Établi** : c'est attendu. L'agent ne voit que les alertes ; plus il y a de fausses alertes, plus des états
 différents donnent la même observation, et la meilleure politique sans mémoire baisse elle aussi (calcul exact,
-état d'avancement n°3, §5).
+état d'avancement n°3, §5). Reproductible depuis le dépôt :
+`python -m exact.memoryless --out results/analysis/plafond_sans_memoire.csv` (montée par coordonnées avec
+l'évaluation exacte V^α(f) = (I − αP(f))⁻¹R(f), f = O·Π ; tests dans `tests/test_memoryless.py`). Les politiques
+trouvées sont versionnées (`results/analysis/plafond_pi_fpr*.npy`) et redonnent ces S avec l'évaluateur des agents.
+Ce sont des optimums locaux : des bornes inférieures du meilleur S sans mémoire, pas sa valeur exacte.
 
 **Point ouvert** : l'écart entre nos agents et ce plafond grandit avec le bruit. Hypothèse : avec des états
 confondus par l'observation, le Q-learning ne converge pas forcément vers la meilleure politique sans mémoire
-(Singh, Jaakkola et Jordan, 1994 — référence à vérifier par DOI). À faire avant le rapport : ajouter le script
-du plafond dans `exact/` avec un test, sinon ces chiffres ne sont pas reproductibles depuis le dépôt.
+(Singh, S. P., Jaakkola, T., Jordan, M. I., *Learning Without State-Estimation in Partially Observable Markovian
+Decision Processes*, ICML 1994, p. 284–292, doi:10.1016/B978-1-55860-335-6.50042-8). Non testé ici.
 
 ### 2.2 Le S final est plus bas que le meilleur S atteint pendant l'entraînement
 
