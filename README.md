@@ -51,6 +51,7 @@ tous les tableaux et figures se reconstruisent à partir d'eux, sans relancer d'
 docker run --rm -v "${PWD}:/work" dqn-cyber python -m analysis.stats results/raw/main --h2 results/raw/variation --out results/analysis
 docker run --rm -v "${PWD}:/work" dqn-cyber python -m analysis.plots results/raw/main --h2 results/raw/variation --out results/figures
 docker run --rm -v "${PWD}:/work" dqn-cyber python -m analysis.exploratoire results/raw/main results/raw/variation --out results/analysis/exploratoire.csv
+docker run --rm -v "${PWD}:/work" dqn-cyber python -m exact.memoryless --out results/analysis/plafond_sans_memoire.csv
 ```
 
 | Résultat | Fichier | Produit par |
@@ -62,6 +63,7 @@ docker run --rm -v "${PWD}:/work" dqn-cyber python -m analysis.exploratoire resu
 | Effets factoriels avec la zone négligeable (SESOI) | `results/figures/effets.{png,pdf}` | `analysis.plots` |
 | Effet du PER selon le FPR (H2) | `results/figures/h2.{png,pdf}` | `analysis.plots` |
 | Baisses de S (pic, tendance, oscillation, creux), exploratoire | `results/analysis/exploratoire.csv` | `analysis.exploratoire` |
+| Plafond des politiques sans mémoire (borne inférieure), exploratoire | `results/analysis/plafond_sans_memoire.csv`, `plafond_pi_fpr*.npy` | `exact.memoryless` (~15 min) |
 | S final par configuration à FPR 0,05 et 0,30 | (affichage) | `python -m analysis.summary results/raw/variation` |
 
 Les baisses, résultats négatifs et incidents sont expliqués dans `docs/baisses_et_resultats_negatifs.md`.
@@ -77,7 +79,7 @@ docker run --rm -v "${PWD}:/work" dqn-cyber python train.py --double --dueling -
 
 | Commande | Rôle |
 |---|---|
-| `python -m pytest -q` | tous les tests (74, dont 26 pour l'environnement et les méthodes exactes ; ~3 min) |
+| `python -m pytest -q` | tous les tests (86, dont 26 pour l'environnement et les méthodes exactes et 12 pour le plafond sans mémoire ; ~2 min) |
 | `python calibrate.py` | Scores exacts des références pour FPR 0,05 / 0,15 / 0,30 et actions de l'oracle |
 
 ## Structure
@@ -92,6 +94,7 @@ docker run --rm -v "${PWD}:/work" dqn-cyber python train.py --double --dueling -
 | `exact/pi.py` | Itération sur les politiques (Howard, critère actualisé) |
 | `exact/lp.py` | Programmation linéaire (contrôle hors cours) |
 | `exact/evaluator.py` | `evaluate_exact(policy_table, q_table, model)` → J, S, surestimation |
+| `exact/memoryless.py` | Plafond des politiques sans mémoire : montée par coordonnées sur π : O → A, évaluation exacte |
 | `baselines/heuristics.py` | 4 politiques de référence sans mémoire |
 
 ## Pour le Membre B (contrat §7)
