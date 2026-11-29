@@ -1,0 +1,42 @@
+{
+  "run_id": "per_fpr0.30_s2",
+  "config": {
+    "double": false,
+    "dueling": false,
+    "per": true,
+    "fpr": 0.3,
+    "tpr": 0.9,
+    "hidden": [
+      128,
+      128
+    ],
+    "eta": 0.00025,
+    "batch_size": 64,
+    "grad_clip": 10.0,
+    "alpha": 0.95,
+    "buffer_size": 50000,
+    "learning_starts": 1000,
+    "train_freq": 1,
+    "target_update": 1000,
+    "eps_start": 1.0,
+    "eps_end": 0.05,
+    "eps_decay_steps": 50000,
+    "omega": 0.6,
+    "beta0": 0.4,
+    "per_eps": 1e-06,
+    "total_steps": 150000,
+    "eval_every": 5000,
+    "mc_episodes": 100,
+    "seed": 2,
+    "name": "per"
+  },
+  "final_S": 0.2677370755565292,
+  "final_J": -27.988166841543784,
+  "final_overest": 13.306114343722278,
+  "mc_return": -25.644844096126363,
+  "mc_return_undiscounted": -106.23200000000001,
+  "db_compromised_rate": 0.88,
+  "mean_isolated": 0.0,
+  "episodes": 2623,
+  "wall_time": 1201.5
+}
