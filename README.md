@@ -41,11 +41,43 @@ docker run --rm -v "${PWD}:/work" dqn-cyber python run_campaign.py main
 | `train.py`, `run_campaign.py` | un entraînement ; une campagne en parallèle avec reprise |
 | `PROTOCOL.md` | protocole pré-enregistré (figé au tag `protocol-v1`) |
 
+## Reproduire les résultats
+
+Les campagnes ont tourné dans l'image Docker construite au tag `protocol-v1` (conditions exactes :
+`results/raw/main/RUN_INFO.md` et `results/raw/variation/RUN_INFO.md`). Les résultats bruts sont versionnés :
+tous les tableaux et figures se reconstruisent à partir d'eux, sans relancer d'entraînement.
+
+```
+docker run --rm -v "${PWD}:/work" dqn-cyber python -m analysis.stats results/raw/main --h2 results/raw/variation --out results/analysis
+docker run --rm -v "${PWD}:/work" dqn-cyber python -m analysis.plots results/raw/main --h2 results/raw/variation --out results/figures
+docker run --rm -v "${PWD}:/work" dqn-cyber python -m analysis.exploratoire results/raw/main results/raw/variation --out results/analysis/exploratoire.csv
+```
+
+| Résultat | Fichier | Produit par |
+|---|---|---|
+| S final par configuration (moyenne, IC 95 %), FPR 0,15 | `results/analysis/configs.csv` | `analysis.stats` |
+| 7 effets sur S final (H3, H4), 7 effets sur la surestimation (H1), H2 | `results/analysis/effects.csv` | `analysis.stats` |
+| Courbes d'apprentissage des 8 configurations (moyenne, bande d'IC 95 %) | `results/figures/courbes.{png,pdf}` | `analysis.plots` |
+| Classement des configurations et des heuristiques | `results/figures/scores.{png,pdf}` | `analysis.plots` |
+| Effets factoriels avec la zone négligeable (SESOI) | `results/figures/effets.{png,pdf}` | `analysis.plots` |
+| Effet du PER selon le FPR (H2) | `results/figures/h2.{png,pdf}` | `analysis.plots` |
+| Baisses de S (pic, tendance, oscillation, creux), exploratoire | `results/analysis/exploratoire.csv` | `analysis.exploratoire` |
+| S final par configuration à FPR 0,05 et 0,30 | (affichage) | `python -m analysis.summary results/raw/variation` |
+
+Les baisses, résultats négatifs et incidents sont expliqués dans `docs/baisses_et_resultats_negatifs.md`.
+
+Relancer un entraînement de la campagne donne le même CSV, à la colonne `wall_time` près
+(graines séparées, un fil par processus) :
+
+```
+docker run --rm -v "${PWD}:/work" dqn-cyber python train.py --double --dueling --per --fpr 0.15 --seed 0 --out results/raw/verif
+```
+
 ## Commandes
 
 | Commande | Rôle |
 |---|---|
-| `python -m pytest -q` | 26 tests de l'environnement et des méthodes exactes (~1 min) |
+| `python -m pytest -q` | tous les tests (74, dont 26 pour l'environnement et les méthodes exactes ; ~3 min) |
 | `python calibrate.py` | Scores exacts des références pour FPR 0,05 / 0,15 / 0,30 et actions de l'oracle |
 
 ## Structure
