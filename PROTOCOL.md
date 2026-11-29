@@ -86,7 +86,8 @@ conclure sur les hyperparamètres.
   (mêmes graines 0–9 dans les deux campagnes) ; IC bootstrap et Wilcoxon sur les 10 valeurs Δ_s.
 - **Règles de décision** : effet retenu si l'IC à 95 % exclut 0 **et** p (de Holm, sauf H2) < 0,05 ;
   « absence d'effet pratique » seulement si l'IC à 90 % est inclus dans [−SESOI ; +SESOI] (TOST), avec
-  SESOI = 0,05 pour S et 1,0 pour la surestimation (en unités de valeur) ; sinon « non concluant ».
+  SESOI = 0,05 pour S et 1,76 pour la surestimation, soit 0,05 × (J_oracle − J_aléatoire) = 0,05 × 35,21 :
+  la même échelle (5 % de l'écart oracle − aléatoire) dans les deux cas ; sinon « non concluant ».
 - Comparaison aux références : S de chaque configuration vs S exact des heuristiques (valeurs exactes, sans IC).
 
 ## 8. Règles de fonctionnement

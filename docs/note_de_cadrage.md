@@ -1,6 +1,6 @@
 # Note de cadrage — Améliorations de DQN pour la cyberdéfense
 
-**Équipe :** Hatim ELAALGI · KHAIDER Mohamed — **Date :** 30/11/2026
+**Équipe :** Hatim ELAALGI · KHAIDER Mohamed — **Date :** fin de la semaine 1
 
 ## 1. Question de recherche
 Parmi les trois améliorations de DQN — Double DQN, architecture Dueling, replay priorisé (PER) — lesquelles
