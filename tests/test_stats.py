@@ -79,6 +79,17 @@ def test_detection_avec_bruit():
     assert all(r["decision"] != "effet" for k, r in d.items() if k != "dueling")
 
 
+def test_csv_effets_avec_h2(tmp_path):
+    """La ligne H2 a des colonnes en plus : le CSV doit les garder (et rester lisible)."""
+    import csv
+    from analysis.stats import write_csv
+    runs = synthetic_runs(0.05, effects={("per",): 0.10}) + synthetic_runs(0.30)
+    rows = factorial_analysis(synthetic_runs(), "final_S") + [h2_analysis(runs)]
+    write_csv(rows, tmp_path / "effects.csv")
+    back = list(csv.DictReader(open(tmp_path / "effects.csv", encoding="utf-8")))
+    assert len(back) == 8 and back[-1]["per_effect_fpr005"] != "" and back[0]["per_effect_fpr005"] == ""
+
+
 def test_h2_delta_apparie():
     """PER vaut +0,10 à FPR 0,05 et -0,04 à FPR 0,30 : Δ = 0,14 pour chaque graine."""
     runs = synthetic_runs(0.05, effects={("per",): 0.10}) + synthetic_runs(0.30, effects={("per",): -0.04})

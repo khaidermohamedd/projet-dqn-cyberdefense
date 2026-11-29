@@ -34,3 +34,18 @@ Observation utilisée pour le protocole : le S du dernier point d'évaluation os
 5 dernières évaluations (voir `PROTOCOL.md` §6).
 
 Durée : ≈ 190–230 s pour 30 000 pas avec 8 entraînements en parallèle, soit ≈ 16–19 min pour 150 000 pas.
+
+## 4. Test de relance depuis un clone neuf (après les campagnes, 29/11/2026)
+
+But : vérifier qu'une personne qui part du dépôt obtient les mêmes résultats. Clone neuf de la branche
+`hatim-ELAALGI` (commit `ca3c4e7`) dans un dossier vide, image reconstruite depuis le `Dockerfile`, puis :
+
+| Étape | Résultat |
+|---|---|
+| `python -m pytest -q` | 74 tests réussis (2 min) |
+| `python train.py --double --dueling --per --fpr 0.15 --seed 0` (150 000 pas) | S final = 0,631 ; 442 s |
+| comparaison avec `results/raw/main/double+dueling+per_fpr0.15_s0_eval.csv` | 31 évaluations sur 31 identiques, toutes les colonnes sauf `wall_time` ; fichier des épisodes identique |
+| `analysis.stats`, `analysis.exploratoire`, `analysis.plots` sur les CSV bruts | `configs.csv`, `effects.csv` et `exploratoire.csv` identiques aux fichiers versionnés ; les 8 figures sont reproduites |
+
+Limite : la relance a été faite sur la machine de la campagne principale (même processeur). L'identité au
+bit près sur un autre processeur n'est pas vérifiée ; les tableaux et figures, eux, ne dépendent que des CSV.

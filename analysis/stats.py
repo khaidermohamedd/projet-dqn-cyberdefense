@@ -183,8 +183,9 @@ def write_csv(rows, path: Path):
             if k in d:
                 d[f"{k}_low"], d[f"{k}_high"] = d.pop(k)
         flat.append(d)
+    fields = list(dict.fromkeys(k for d in flat for k in d))   # toutes les colonnes (la ligne H2 en a plus)
     with open(path, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(flat[0]))
+        w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         w.writerows(flat)
 

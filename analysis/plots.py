@@ -1,6 +1,6 @@
 """Figures du rapport, produites uniquement à partir des CSV bruts.
 
-    python -m analysis.plots results/raw/main --out results/figures/main
+    python -m analysis.plots results/raw/main --out results/figures
     python -m analysis.plots results/raw/main --h2 results/raw/variation --out results/figures
 
 Figures (PNG 200 dpi + PDF vectoriel pour LaTeX) :
