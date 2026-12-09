@@ -1,4 +1,4 @@
-"""Évaluateur exact d'un agent (contrat §7) :
+"""Évaluateur exact d'un agent :
 
     evaluate_exact(policy_table, q_table, model, alpha) -> {"J", "S", "overestimation", ...}
 

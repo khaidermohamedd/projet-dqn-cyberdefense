@@ -69,7 +69,7 @@ class DQNAgent:
         return int(self.q_values(obs[None])[0].argmax())
 
     def policy_table(self, obs_vectors) -> np.ndarray:
-        """Action gloutonne pour chaque observation (évaluation exacte, contrat §7)."""
+        """Action gloutonne pour chaque observation (évaluation exacte)."""
         return self.q_values(obs_vectors).argmax(axis=1)
 
     # ------------------------------------------------------------ apprentissage

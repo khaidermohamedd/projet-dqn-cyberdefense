@@ -1,7 +1,7 @@
 """Journalisation des résultats BRUTS (livrable de l'énoncé : pas seulement les figures).
 
 Deux fichiers CSV par entraînement :
-  <run>_eval.csv     une ligne par point d'évaluation (format du contrat §7)
+  <run>_eval.csv     une ligne par point d'évaluation
   <run>_episodes.csv une ligne par épisode d'entraînement (retour, longueur, fin réelle ?)
 plus <run>_config.json : configuration complète et version du code (commit git).
 """
@@ -12,7 +12,7 @@ import platform
 import subprocess
 from pathlib import Path
 
-# Colonnes du contrat d'interface (§7 du plan) — l'ordre est figé
+# Colonnes des fichiers de résultats : l'ordre est figé
 EVAL_COLUMNS = ["run_id", "config", "double", "dueling", "per", "fpr", "seed", "step",
                 "S_exact", "J_exact", "overest", "mc_return", "db_compromised_rate",
                 "mean_isolated", "loss", "epsilon", "wall_time"]
