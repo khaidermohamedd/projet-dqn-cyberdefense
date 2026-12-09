@@ -22,7 +22,7 @@ def load_eval(path: Path):
         return list(csv.DictReader(f))
 
 
-LAST_K = 5      # S final et surestimation finale = moyenne des 5 dernières évaluations (130k-150k pas), cf. PROTOCOL.md §6
+LAST_K = 5      # S final et surestimation finale = moyenne des 5 dernières évaluations (130k-150k pas)
 
 
 def run_metrics(rows) -> dict:

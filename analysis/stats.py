@@ -1,4 +1,4 @@
-"""Analyse statistique pré-enregistrée (PROTOCOL.md §7), à partir des CSV bruts uniquement.
+"""Analyse statistique pré-enregistrée (protocole fixé au tag protocol-v1), à partir des CSV bruts uniquement.
 
     python -m analysis.stats results/raw/main                         # H1, H3, H4 + tableau des configs
     python -m analysis.stats results/raw/main --h2 results/raw/variation   # + H2
@@ -24,7 +24,7 @@ from analysis.summary import load_eval, run_metrics
 FACTORS = ("double", "dueling", "per")
 # Les 7 effets du plan 2³ : 3 principaux, 3 interactions d'ordre 2, 1 d'ordre 3
 EFFECTS = [c for r in (1, 2, 3) for c in itertools.combinations(FACTORS, r)]
-SESOI = {"final_S": 0.05, "overest": 1.76}       # PROTOCOL.md §7
+SESOI = {"final_S": 0.05, "overest": 1.76}       # protocole fixé au tag protocol-v1
 N_BOOT = 10_000
 BOOT_SEED = 12345                                 # graine du bootstrap (résultats reproductibles)
 
@@ -87,7 +87,7 @@ def holm(pvalues) -> np.ndarray:
 
 
 def decide(ci95, ci90, p, sesoi, alpha=0.05) -> str:
-    """Règle de décision pré-enregistrée (PROTOCOL.md §7)."""
+    """Règle de décision pré-enregistrée (protocole fixé au tag protocol-v1)."""
     if (ci95[0] > 0 or ci95[1] < 0) and p < alpha:
         return "effet"
     if -sesoi <= ci90[0] and ci90[1] <= sesoi:
