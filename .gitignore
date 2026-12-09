@@ -1,21 +1,30 @@
+# Python
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
 venv/
 .ipynb_checkpoints/
+
+# systeme et editeurs
 .DS_Store
 Thumbs.db
-# Les résultats bruts (CSV) SONT versionnés : livrable de l'énoncé.
-# Seuls les gros fichiers temporaires sont ignorés :
+.vscode/
+.idea/
+.claude/
+
+# modeles sauvegardes et fichiers temporaires
 *.pt
 *.tmp
+results/raw/verif/
 
 # compilation latex
 rapport/*.aux
 rapport/*.log
 rapport/*.out
 rapport/*.toc
+rapport/*.lof
+rapport/*.lot
 rapport/*.bbl
 rapport/*.blg
 rapport/*.fls

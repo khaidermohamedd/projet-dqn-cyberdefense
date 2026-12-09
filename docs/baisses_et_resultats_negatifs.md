@@ -61,8 +61,8 @@ l'écart de valeur entre actions.
 | 0,30 | 0,426 | ≥ 0,626 | ≥ 0,20 |
 
 **Établi** : c'est attendu. L'agent ne voit que les alertes ; plus il y a de fausses alertes, plus des états
-différents donnent la même observation, et la meilleure politique sans mémoire baisse elle aussi (calcul exact,
-état d'avancement n°3, §5). Reproductible depuis le dépôt :
+différents donnent la même observation, et la meilleure politique sans mémoire baisse elle aussi (calcul exact).
+Reproductible depuis le dépôt :
 `python -m exact.memoryless --out results/analysis/plafond_sans_memoire.csv` (montée par coordonnées avec
 l'évaluation exacte V^α(f) = (I − αP(f))⁻¹R(f), f = O·Π ; tests dans `tests/test_memoryless.py`). Les politiques
 trouvées sont versionnées (`results/analysis/plafond_pi_fpr*.npy`) et redonnent ces S avec l'évaluateur des agents.
