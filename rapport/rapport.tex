@@ -5,7 +5,9 @@
 \usepackage[french]{babel}
 \usepackage{lmodern}
 \usepackage{microtype}
-\usepackage[margin=2.4cm]{geometry}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{setspace}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
@@ -15,22 +17,74 @@
 \usepackage{enumitem}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
+\usepackage{tocloft}
 
 \captionsetup{font=small,labelfont=bf,labelsep=period}
 \setlist{itemsep=2pt,topsep=4pt}
 \graphicspath{{../results/figures/}{genere/}}
+\setstretch{1.15}
+\setlength{\parskip}{0pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{3pt}
+\addto\captionsfrench{\renewcommand{\listfigurename}{Liste des figures}\renewcommand{\listtablename}{Liste des tableaux}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Améliorations de DQN pour la cyberdéfense}
+\fancyhead[R]{\small\itshape H. Elaalgi, M. Khaider}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\cfg}[1]{\texttt{#1}}
 
-\title{Double DQN, Dueling et replay priorisé pour la défense\\d'un réseau simulé à partir d'alertes bruitées\\[4pt]
-\large Étude factorielle avec évaluation exacte par les méthodes des processus de décision markoviens}
-\author{Hatim \textsc{Elaalgi} \and Mohamed \textsc{Khaider}}
-\date{Mini-projet d'apprentissage par renforcement --- décembre 2026}
-
 \begin{document}
-\maketitle
 
-\begin{abstract}
+%=====================================================================
+% Page de garde
+\begin{titlepage}
+\newgeometry{top=3cm,bottom=3cm,left=3cm,right=3cm}
+\centering
+{\large\scshape Rapport de projet\par}
+\vspace{0.4cm}
+{\normalsize Module : Apprentissage par renforcement\par}
+\vspace{3cm}
+\rule{\linewidth}{0.8pt}\par
+\vspace{0.6cm}
+{\LARGE\bfseries Double DQN, Dueling et replay priorisé\\[6pt] pour la défense d'un réseau simulé\\[6pt]
+à partir d'alertes bruitées\par}
+\vspace{0.5cm}
+{\large Étude factorielle avec évaluation exacte\\ par les processus de décision markoviens\par}
+\vspace{0.6cm}
+\rule{\linewidth}{0.8pt}\par
+\vspace{2.2cm}
+{\large Réalisé par\par}
+\vspace{0.3cm}
+{\Large Hatim \textsc{Elaalgi}\par}
+\vspace{0.15cm}
+{\Large Mohamed \textsc{Khaider}\par}
+\vspace{1.2cm}
+{\large Encadré par\par}
+\vspace{0.3cm}
+{\Large Pr. Driss \textsc{Ait Omar}\par}
+\vfill
+{\large Année universitaire 2026--2027\par}
+\vspace{0.2cm}
+{\normalsize Décembre 2026\par}
+\restoregeometry
+\end{titlepage}
+
+%=====================================================================
+% Pages liminaires
+\pagenumbering{roman}
+\setcounter{page}{1}
+\thispagestyle{plain}
+
+\section*{Résumé}
 \noindent
 Nous mesurons l'apport de trois améliorations de DQN (Double DQN, architecture Dueling, replay priorisé) sur un
 réseau de cinq hôtes qu'un agent défend en ne voyant que des alertes bruitées. Les huit combinaisons sont entraînées
@@ -41,10 +95,46 @@ normalisé de plus de 0,05 (à 15~\% de fausses alertes, la meilleure configurat
 pour DQN de base) ; Double réduit la surestimation de 1,37 sans que l'effet survive à la
 correction de Holm. La limite principale vient de l'observation partielle : une politique sans mémoire trouvée
 par recherche exacte atteint au moins 0,721, et l'écart grandit avec le bruit.
-\end{abstract}
 
+\medskip
+\noindent\textbf{Mots-clés :} apprentissage par renforcement profond, DQN, Double DQN, Dueling, replay priorisé,
+cyberdéfense, observation partielle, processus de décision markovien, étude d'ablation.
+
+\vspace{1cm}
+\begin{otherlanguage}{english}
+\section*{Abstract}
+\noindent
+We measure the contribution of three DQN improvements (Double DQN, the Dueling architecture and prioritized
+experience replay) on a five-host network that an agent defends while observing only noisy alerts. The eight
+combinations are trained with identical hyperparameters on ten paired seeds, for three false-alert rates (240
+training runs). Since the environment is also an explicit 769-state Markov decision process, the value of each
+learned agent is computed exactly as $V^\alpha(f)=(I-\alpha P(f))^{-1}R(f)$. No improvement changes the normalized
+score by more than 0.05 (at a 15\,\% false-alert rate, the best configuration reaches 0.586 against 0.562 for
+plain DQN); Double DQN lowers overestimation by 1.37, but the effect does not survive the Holm correction. The
+main limitation comes from partial observability: a memoryless policy found by exact search reaches at least
+0.721, and the gap widens as noise increases.
+
+\medskip
+\noindent\textbf{Keywords:} deep reinforcement learning, DQN, Double DQN, Dueling, prioritized replay, cyber
+defense, partial observability, Markov decision process, ablation study.
+\end{otherlanguage}
+
+\clearpage
+\begin{singlespace}
 \tableofcontents
-\newpage
+\end{singlespace}
+\thispagestyle{plain}
+\clearpage
+\listoffigures
+\addcontentsline{toc}{section}{Liste des figures}
+\listoftables
+\addcontentsline{toc}{section}{Liste des tableaux}
+\thispagestyle{plain}
+
+%=====================================================================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
 
 %=====================================================================
 \section{Introduction}
@@ -355,7 +445,7 @@ et la même graine est utilisée pour toutes les configurations : les comparaiso
 \label{tab:hp}
 \begin{tabular}{llll}
 \toprule
-Réseau & MLP 2$\times$128, ReLU & Mémoire & 50\,000 transitions, remplissage 1\,000 pas \\
+Réseau & MLP 2$\times$128, ReLU & Mémoire & 50\,000 trans., remplie à 1\,000 pas \\
 Optimiseur & Adam, $\eta=2{,}5\cdot10^{-4}$ & Mise à jour & 1 par pas, lot de 64 \\
 Perte & Huber, gradient $\le10$ & Réseau cible & copié tous les 1\,000 pas \\
 Exploration & $\varepsilon$ : 1 $\to$ 0,05 en 50\,000 pas & Budget & 150\,000 pas \\
@@ -436,7 +526,7 @@ pas, pendant la décroissance de $\varepsilon$ ; il n'a pas d'effet sur la fenê
 \centering\small
 \caption{$S$ final par configuration (moyenne sur 10 graines, IC bootstrap à 95~\%).}
 \label{tab:configs}
-\input{genere/tab_configs.tex}
+\resizebox{\linewidth}{!}{\input{genere/tab_configs.tex}}
 \end{table}
 
 \begin{figure}[t]
@@ -650,6 +740,7 @@ récurrent ou état de croyance) et de revoir le coût de fin d'épisode, plutô
 de DQN.
 
 \section*{Répartition du travail}
+\addcontentsline{toc}{section}{Répartition du travail}
 
 Hatim Elaalgi : agent DQN et ses trois options, mémoire priorisée, boucle d'entraînement, campagne principale,
 analyse statistique et figures. Mohamed Khaider : environnement, modèle exact, itération sur les valeurs et les
@@ -657,9 +748,14 @@ politiques, programmation linéaire, évaluateur exact, références, campagne d
 mémoire. Le protocole, la relecture croisée du code et la rédaction ont été faits ensemble ; le détail jour par
 jour est dans le journal des contributions du dépôt.
 
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Références}
+\renewcommand{\bibsection}{\section*{Références}}
 \bibliographystyle{plainnat}
 \bibliography{references}
 
+\clearpage
 \appendix
 \section{Écarts au protocole}\label{sec:ecarts}
 
