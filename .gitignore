@@ -10,3 +10,14 @@ Thumbs.db
 # Seuls les gros fichiers temporaires sont ignorés :
 *.pt
 *.tmp
+
+# compilation latex
+rapport/*.aux
+rapport/*.log
+rapport/*.out
+rapport/*.toc
+rapport/*.bbl
+rapport/*.blg
+rapport/*.fls
+rapport/*.fdb_latexmk
+rapport/*.synctex.gz
