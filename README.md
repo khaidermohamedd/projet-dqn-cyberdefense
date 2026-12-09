@@ -8,7 +8,7 @@ sur un réseau de cinq hôtes défendu à partir d'alertes bruitées. Variation 
 (FPR 0,05 / 0,15 / 0,30). L'environnement est aussi un PDM explicite de 769 états, ce qui permet de calculer
 exactement la valeur de chaque agent appris avec les méthodes du cours.
 
-Le rapport est dans `rapport/rapport.pdf`. Le cadre est strictement défensif : aucune attaque réelle, seulement
+Le cadre est strictement défensif : aucune attaque réelle, seulement
 une dynamique de propagation simulée.
 
 ## Installation
@@ -35,14 +35,10 @@ docker run --rm -v "${PWD}:/work" dqn-cyber python -m pytest -q
 | `train.py`, `run_campaign.py` | un entraînement ; une campagne complète (parallèle, avec reprise) |
 | `analysis/` | statistiques, figures, analyses exploratoires, tableaux du rapport |
 | `configs/` | hyperparamètres communs et réglage du pilote |
+| `scripts/`, `calibrate.py` | contrôle sur CartPole ; scores exacts des références |
 | `tests/` | tests unitaires (86) |
 | `results/raw/` | résultats bruts de chaque entraînement (CSV par évaluation et par épisode, configuration JSON) |
 | `results/analysis/`, `results/figures/` | tableaux et figures produits à partir des résultats bruts |
-| `rapport/` | rapport (LaTeX, bibliographie, PDF) |
-| `PROTOCOL.md` | protocole pré-enregistré, figé au tag `protocol-v1` |
-| `DEVIATIONS.md` | écarts au protocole |
-| `CONTRIBUTIONS.md` | journal des contributions |
-| `docs/` | note de cadrage, vérifications, baisses et résultats négatifs |
 
 ## Lancer les expériences
 
@@ -55,8 +51,8 @@ docker run --rm -v "${PWD}:/work" dqn-cyber python -m pytest -q
 | `python calibrate.py` | scores exacts des références et actions de l'oracle |
 | `python scripts/sanity_cartpole.py` | contrôle : DQN de base apprend CartPole |
 
-Les campagnes ont tourné dans l'image Docker construite au tag `protocol-v1` (conditions exactes dans
-`results/raw/main/RUN_INFO.md` et `results/raw/variation/RUN_INFO.md`).
+Le protocole (hyperparamètres, graines, métriques, tests) a été figé au tag `protocol-v1` avant la campagne
+principale ; les campagnes ont tourné dans l'image Docker construite à ce tag.
 
 ## Reproduire les tableaux et les figures
 
@@ -67,7 +63,6 @@ python -m analysis.stats results/raw/main --h2 results/raw/variation --out resul
 python -m analysis.plots results/raw/main --h2 results/raw/variation --out results/figures
 python -m analysis.exploratoire results/raw/main results/raw/variation --out results/analysis/exploratoire.csv
 python -m exact.memoryless --out results/analysis/plafond_sans_memoire.csv
-python -m analysis.rapport results/raw/main results/raw/variation --out rapport/genere
 ```
 
 | Résultat | Fichier |
@@ -77,7 +72,6 @@ python -m analysis.rapport results/raw/main results/raw/variation --out rapport/
 | Courbes, classement, effets, H2 | `results/figures/` |
 | Baisses de $S$ (exploratoire) | `results/analysis/exploratoire.csv` |
 | Plafond des politiques sans mémoire (exploratoire) | `results/analysis/plafond_sans_memoire.csv` |
-| Tableaux et chiffres du rapport | `rapport/genere/` |
 
 Relancer un entraînement redonne le même fichier CSV, à la colonne `wall_time` près :
 

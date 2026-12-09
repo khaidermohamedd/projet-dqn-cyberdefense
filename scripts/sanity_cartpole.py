@@ -23,7 +23,7 @@ def main():
     ap = argparse.ArgumentParser()
     # Réglages par défaut : ceux qui apprennent en 50k pas (journal du 28/11 : 162 au lieu de
     # ~22 pour l'aléatoire). Les réglages CleanRL (eta 2.5e-4, train_freq 10, 200k pas)
-    # n'apprenaient pas avec seulement ~19k mises à jour (9.4) : voir docs/sanity_checks.md.
+    # n'apprenaient pas avec seulement ~19k mises à jour (9.4).
     ap.add_argument("--steps", type=int, default=50_000)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--eta", type=float, default=1e-3)
